@@ -1,3 +1,5 @@
+import { useSyncPreview } from "../model/previewContext";
+import { PUBLIC_DOMAIN } from "@/shared/config/site";
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import axios from 'axios';
@@ -13,6 +15,7 @@ export function UsernameCard() {
   const navigate = useNavigate();
   const { token } = useAuth();
   const [username, setUsername] = useState("");
+  useSyncPreview("username", username);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -72,7 +75,7 @@ export function UsernameCard() {
       </div>
 
       {/* Heading */}
-      <h1 className="mt-10 text-6xl font-black leading-tight text-slate-900">
+      <h1 className="mt-6 text-5xl font-black leading-[1.05] text-slate-900">
         Choose your{" "}
         <span className="text-orange-500">
           username
@@ -80,13 +83,13 @@ export function UsernameCard() {
       </h1>
 
       {/* Subtitle */}
-      <p className="mt-5 text-xl leading-relaxed text-slate-500">
+      <p className="mt-3 text-lg leading-relaxed text-slate-500">
         This will be your unique link on Orbfolio.
       </p>
 
       {/* Username */}
       <form onSubmit={handleSubmit}>
-        <div className="mt-12">
+        <div className="mt-8">
           <label className="mb-3 block text-sm font-semibold text-slate-700">
             Username
           </label>
@@ -94,7 +97,7 @@ export function UsernameCard() {
           <div
             className="
             flex
-            h-16
+            h-14
             overflow-hidden
             rounded-2xl
             border
@@ -122,7 +125,7 @@ export function UsernameCard() {
               text-slate-500
             "
             >
-              orbfolio.app/
+              {PUBLIC_DOMAIN}/
             </div>
 
             {/* Input */}
@@ -180,7 +183,7 @@ export function UsernameCard() {
 
         {/* Buttons */}
 
-        <div className="mt-16 flex items-center justify-between">
+        <div className="mt-10 flex items-center justify-between">
           <button
             type="button"
             className="

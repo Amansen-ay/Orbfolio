@@ -1,12 +1,10 @@
 import { StepLayout } from "@/features/onboarding/components/StepLayout";
-import { CompletionHero } from "./ui/CompletionHero";
+import { CommonHero } from "@/features/onboarding/components/CommonHero";
 import { CompletionCard } from "./ui/CompletionCard";
 
 export function OnboardingCompletePage() {
   return (
-    <StepLayout
-      left={<CompletionHero />}
-    >
+    <StepLayout left={<CommonHero />}>
       <CompletionCard />
     </StepLayout>
   );

@@ -1,3 +1,4 @@
+import { useSyncPreview } from "../model/previewContext";
 import {
   ArrowLeft,
   ArrowRight,
@@ -15,6 +16,7 @@ export function AvatarCard() {
   const { token } = useAuth();
   const [avatarFile, setAvatarFile] = useState<File | null>(null)
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+  useSyncPreview("avatar", avatarPreview ?? undefined);
   const [isLoading,setIsLoading] = useState(false);
   const [error,setError] = useState("");
   const [crop, setCrop] = useState({ x: 0, y: 0 });
@@ -71,7 +73,7 @@ export function AvatarCard() {
     <div className="w-full max-w-xl">
       {/* Step */}
 
-      <p className="mt-15 text-lg font-semibold text-orange-500">
+      <p className="text-lg font-semibold text-orange-500">
         Step 4 of 7
       </p>
 
@@ -89,7 +91,7 @@ export function AvatarCard() {
 
       {/* Heading */}
 
-      <h1 className="mt-8 text-6xl font-black leading-tight text-slate-900">
+      <h1 className="mt-6 text-5xl font-black leading-[1.05] text-slate-900">
         Add a profile{" "}
         <span className="text-orange-500">
           photo
@@ -98,7 +100,7 @@ export function AvatarCard() {
 
       {/* Subtitle */}
 
-      <p className="mt-5 text-xl leading-relaxed text-slate-500">
+      <p className="mt-3 text-lg leading-relaxed text-slate-500">
         This helps people recognize you.
       </p>
 
@@ -108,7 +110,7 @@ export function AvatarCard() {
         className="
           mt-8
           flex
-          h-60
+          h-48
           w-full
           cursor-pointer
           flex-col
@@ -169,7 +171,7 @@ export function AvatarCard() {
 
               {/* Text */}
 
-              <p className="mt-8 text-lg font-semibold text-slate-700">
+              <p className="mt-4 text-lg font-semibold text-slate-700">
                 Drag & drop your image here
               </p>
 
@@ -207,7 +209,7 @@ export function AvatarCard() {
 
       {/* Buttons */}
 
-      <div className="mb-14 mt-8 flex items-center justify-between">
+      <div className="mt-8 flex items-center justify-between">
         {/* Back */}
 
         <button

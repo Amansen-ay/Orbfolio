@@ -2,6 +2,7 @@ import { Link } from '../../../domain/links/link.js';
 import { AddLinkRepository } from '../ports/addLinkRepository.js';
 import { UpdateLinkInput } from '../updateLinkInput.js';
 import { MAX_TITLE_LENGTH } from '../../../domain/links/linkConstants.js';
+import { normalizeUrl } from '../../../domain/links/normalizeUrl.js';
 
 export class UpdateLink {
     private addLinkRepository: AddLinkRepository;
@@ -41,22 +42,7 @@ export class UpdateLink {
 
         if (input.url !== undefined) {
 
-            let url: URL;
-
-            try {
-                const rawUrl = input.url.trim();
-                url = new URL(rawUrl);
-
-            }
-            catch {
-                throw new Error("Invalid URL")
-            }
-
-
-            if (url.protocol !== "http:" && url.protocol !== "https:") {
-                throw new Error("URL must use http or https.")
-            }
-            link.url = url.toString();
+            link.url = normalizeUrl(input.url);
         }
 
         if (input.isActive !== undefined) {

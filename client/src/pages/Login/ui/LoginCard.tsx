@@ -3,7 +3,7 @@ import { FcGoogle } from "react-icons/fc";
 import { FaGithub } from "react-icons/fa";
 import { useState } from 'react';
 import axios from 'axios';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { api } from '@/shared/api/axiosInstance';
 import { useAuth } from '@/features/auth/model/AuthContext';
 
@@ -250,12 +250,12 @@ export function LoginCard() {
 
           <p className="mt-8 text-center text-slate-500">
             Don't have an account?{" "}
-            <button
-              type="button"
+            <Link
+              to="/register"
               className="font-semibold text-orange-500 transition-colors hover:text-orange-600"
             >
               Sign Up
-            </button>
+            </Link>
           </p>
         </form>
       </div>

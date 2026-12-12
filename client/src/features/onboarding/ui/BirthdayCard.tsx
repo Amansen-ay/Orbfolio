@@ -1,13 +1,16 @@
 import {
   ArrowLeft,
   ArrowRight,
-  CalendarDays,
 } from "lucide-react";
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { api } from '@/shared/api/axiosInstance';
 import { useAuth } from '@/features/auth/model/AuthContext';
 import { useState } from 'react';
+import { DatePicker } from '@/shared/ui/DatePicker';
+
+const OLDEST_BIRTHDAY = new Date(1900, 0, 1);
+const DEFAULT_MONTH = new Date(2000, 0, 1);
 
 
 export function BirthdayCard() {
@@ -15,6 +18,10 @@ export function BirthdayCard() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   const { token } = useAuth();
+
+  // Users must be at least 13, so later dates are disabled in the calendar.
+  const now = new Date();
+  const youngestBirthday = new Date(now.getFullYear() - 13, now.getMonth(), now.getDate());
 
   async function handleSubmit(e: React.SyntheticEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -42,8 +49,13 @@ export function BirthdayCard() {
     }
     try {
       setIsLoading(true);
+      // Send the calendar date as UTC midnight so the stored day doesn't shift with the user's timezone.
       await api.patch('/users/me', {
-        dateOfBirth
+        dateOfBirth: new Date(Date.UTC(
+          dateOfBirth.getFullYear(),
+          dateOfBirth.getMonth(),
+          dateOfBirth.getDate()
+        ))
       }, {
         headers: {
           Authorization: `Bearer ${token}`
@@ -69,7 +81,7 @@ export function BirthdayCard() {
   }
   const navigate = useNavigate();
   return (
-    <div className="mt-[-35px] w-full max-w-xl">
+    <div className="w-full max-w-xl">
       {/* Step */}
 
       <p className="text-lg font-semibold text-orange-500">
@@ -90,7 +102,7 @@ export function BirthdayCard() {
 
       {/* Heading */}
 
-      <h1 className="mt-10 text-6xl font-black leading-tight text-slate-900">
+      <h1 className="mt-6 text-5xl font-black leading-[1.05] text-slate-900">
         What's your{" "}
         <span className="text-orange-500">
           date of birth?
@@ -99,63 +111,30 @@ export function BirthdayCard() {
 
       {/* Subtitle */}
 
-      <p className="mt-5 text-xl leading-relaxed text-slate-500">
+      <p className="mt-3 text-lg leading-relaxed text-slate-500">
         This is optional and won't be shown publicly.
       </p>
 
       {/* Date Input */}
 
-      <div className="mt-12">
-        <label className="mb-3 block text-sm font-semibold text-slate-700">
-          Date of Birth
-        </label>
-
-        <div className="relative">
-          <CalendarDays
-            size={20}
-            className="
-              absolute
-              left-5
-              top-1/2
-              -translate-y-1/2
-              text-slate-400
-            "
-          />
-
-          <input
-            type="date"
-            className="
-              h-16
-              w-full
-              rounded-2xl
-              border
-              border-slate-200
-              bg-white
-              pl-14
-              pr-5
-              text-lg
-              outline-none
-              transition-all
-              duration-300
-              focus:border-orange-500
-              focus:ring-4
-              focus:ring-orange-100
-            "
-            onChange={(e) => {
-              setDateOfBirth(e.target.valueAsDate)
-              setError("")
-            }}
-          />
-        </div>
-      </div>
-
-      <div className="mt-[10px] text-sm font-medium text-red-600">
-        {error}
-      </div>
+      <DatePicker
+        className="mt-8"
+        label="Date of Birth"
+        placeholder="Select your birthday"
+        value={dateOfBirth}
+        onChange={(date) => {
+          setDateOfBirth(date);
+          setError("");
+        }}
+        minDate={OLDEST_BIRTHDAY}
+        maxDate={youngestBirthday}
+        defaultMonth={DEFAULT_MONTH}
+        error={error || undefined}
+      />
 
       {/* Buttons */}
 
-      <div className="mt-16 flex items-center justify-between">
+      <div className="mt-10 flex items-center justify-between">
         {/* Back */}
 
         <button

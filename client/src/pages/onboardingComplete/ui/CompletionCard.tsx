@@ -1,189 +1,134 @@
-import {
-    ArrowRight,
-    ArrowLeft,
-    Check,
-    Eye,
-    ExternalLink,
-} from "lucide-react";
-import { useNavigate } from 'react-router-dom';
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { ArrowLeft, ArrowRight, Check, Copy, Eye, PartyPopper } from "lucide-react";
+import { useCurrentUser } from "@/shared/hooks/useCurrentUser";
+import { publicProfileUrl } from "@/shared/config/site";
+
+const TOTAL_STEPS = 7;
+
+type CurrentUser = {
+  firstName?: string;
+  lastName?: string;
+  username?: string;
+  displayName?: string;
+  avatar?: string;
+};
 
 export function CompletionCard() {
-    const navigate = useNavigate();
-    return (
-        <div className="relative w-full max-w-xl">
+  const navigate = useNavigate();
+  const { data } = useCurrentUser();
+  const user = (data ?? {}) as CurrentUser;
+  const [copied, setCopied] = useState(false);
 
-            {/* Back Button */}
+  const name = user.displayName || [user.firstName, user.lastName].filter(Boolean).join(" ");
+  const profileUrl = user.username ? publicProfileUrl(user.username) : undefined;
+  const initials = name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join("");
 
-            <button
-                type="button"
-                onClick={() => navigate("/onboarding/dateofbirth")}
-                className="
-    absolute
-    right-[-40px]
-    top-[-50px]
-    flex
-    items-center
-    gap-2
-    rounded-xl
-    border
-    border-slate-200
-    bg-white
-    px-4
-    py-2.5
-    font-semibold
-    text-slate-600
-    transition-all
-    duration-300
-    hover:-translate-y-0.5
-    hover:border-orange-200
-    hover:bg-orange-50
-    hover:text-orange-500
-  "
-            >
-                <ArrowLeft size={18} />
-                Back
-            </button>
-            {/* Success Icon */}
+  async function copyLink() {
+    if (!profileUrl) return;
+    try {
+      await navigator.clipboard.writeText(`https://${profileUrl}`);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard can be blocked (e.g. insecure context); the link is still visible to copy by hand.
+    }
+  }
 
-            <div
-                className="
-          flex
-          h-24
-          w-24
-          items-center
-          justify-center
-          rounded-full
-          bg-white
-          shadow-[0_20px_50px_rgba(15,23,42,0.08)]
-        "
-            >
-                <Check
-                    size={42}
-                    className="text-emerald-500"
-                    strokeWidth={3}
-                />
-            </div>
+  return (
+    <div className="w-full max-w-xl">
+      {/* Step */}
+      <p className="flex items-center gap-2 text-lg font-semibold text-emerald-600">
+        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500 text-white">
+          <Check size={14} strokeWidth={3} />
+        </span>
+        All steps complete
+      </p>
 
-            {/* Heading */}
+      {/* Progress */}
+      <div className="mt-4 flex gap-2">
+        {Array.from({ length: TOTAL_STEPS }, (_, index) => (
+          <div key={index} className="h-1.5 w-14 rounded-full bg-orange-500" />
+        ))}
+      </div>
 
-            <h1 className="mt-10 text-6xl font-black leading-tight text-slate-900">
-                You're all set!{" "}
-                <span className="inline-block">🎉</span>
-            </h1>
+      {/* Heading */}
+      <h1 className="mt-6 flex items-center gap-4 text-5xl font-black leading-[1.05] text-slate-900">
+        You're all set!
+        <PartyPopper size={44} className="shrink-0 text-orange-500" />
+      </h1>
 
-            {/* Subtitle */}
+      {/* Subtitle */}
+      <p className="mt-3 text-lg leading-relaxed text-slate-500">
+        Your profile is ready. Add your links from the dashboard, then share your orbit with the world.
+      </p>
 
-            <p className="mt-5 text-xl leading-relaxed text-slate-500">
-                Your profile is ready and your Orbfolio is now live.
-            </p>
-
-            {/* Profile Link Card */}
-
-            <div
-                className="
-          mt-12
-          flex
-          items-center
-          justify-between
-          rounded-3xl
-          border
-          border-orange-100
-          bg-orange-50
-          p-5
-          transition-all
-          duration-300
-          hover:border-orange-200
-        "
-            >
-                <div className="flex items-center gap-4">
-                    <img
-                        src="https://i.pravatar.cc/100"
-                        alt="Avatar"
-                        className="h-16 w-16 rounded-2xl object-cover"
-                    />
-
-                    <div>
-                        <h3 className="font-bold text-slate-900">
-                            amansen.orbfolio.app
-                        </h3>
-
-                        <p className="mt-1 text-sm text-slate-500">
-                            Share your profile and start connecting!
-                        </p>
-                    </div>
-                </div>
-
-                <button
-                    className="
-            rounded-xl
-            p-3
-            transition
-            hover:bg-white
-          "
-                >
-                    <ExternalLink
-                        size={20}
-                        className="text-slate-600"
-                    />
-                </button>
-            </div>
-
-            {/* Buttons */}
-
-            <div className="mt-14 flex gap-5">
-                <button
-                    type="button"
-                    className="
-            flex
-            h-14
-            flex-1
-            items-center
-            justify-center
-            gap-2
-            rounded-2xl
-            border
-            border-slate-200
-            bg-white
-            font-semibold
-            text-slate-700
-            transition-all
-            duration-300
-            hover:-translate-y-0.5
-            hover:bg-slate-50
-          "
-                    onClick={() => navigate('/preview')}
-                >
-                    <Eye size={20} />
-
-                    Preview Profile
-                </button>
-
-                <button
-                    type="button"
-                    className="
-            flex
-            h-14
-            flex-1
-            items-center
-            justify-center
-            gap-2
-            rounded-2xl
-            bg-orange-500
-            font-semibold
-            text-white
-            transition-all
-            duration-300
-            hover:-translate-y-0.5
-            hover:bg-orange-600
-          "
-          onClick={()=>navigate('/dashboard')}
-
-                >
-                    Go to Dashboard
-
-                    <ArrowRight size={20} />
-                </button>
-            </div>
+      {/* Profile Link Card */}
+      <div className="mt-8 flex items-center gap-4 rounded-2xl border border-orange-100 bg-orange-50 p-4">
+        <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-orange-100 font-bold text-orange-500">
+          {user.avatar ? (
+            <img src={user.avatar} alt="" className="h-full w-full object-cover" />
+          ) : (
+            initials || "?"
+          )}
         </div>
-    );
+
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-bold text-slate-900">
+            {profileUrl ?? "Your profile link"}
+          </p>
+          <p className="mt-0.5 text-sm text-slate-500">
+            {copied ? "Link copied to clipboard!" : "Share your profile and start connecting!"}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={copyLink}
+          disabled={!profileUrl}
+          aria-label="Copy profile link"
+          title="Copy link"
+          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition ${
+            copied ? "bg-emerald-500 text-white" : "text-slate-600 hover:bg-white hover:text-orange-500"
+          } disabled:opacity-40`}
+        >
+          {copied ? <Check size={20} strokeWidth={3} /> : <Copy size={20} />}
+        </button>
+      </div>
+
+      {/* Buttons */}
+      <div className="mt-10 flex items-center gap-4">
+        <button
+          type="button"
+          onClick={() => navigate("/onboarding/dateofbirth")}
+          className="flex h-14 items-center gap-2 rounded-2xl border border-slate-200 px-6 font-semibold text-slate-700 transition-all duration-300 hover:-translate-y-0.5 hover:bg-slate-50"
+        >
+          <ArrowLeft size={18} />
+          Back
+        </button>
+
+        <button
+          type="button"
+          onClick={() => navigate("/preview")}
+          className="ml-auto flex h-14 items-center gap-2 rounded-2xl border border-slate-200 px-6 font-semibold text-slate-700 transition-all duration-300 hover:-translate-y-0.5 hover:bg-slate-50"
+        >
+          <Eye size={18} />
+          Preview
+        </button>
+
+        <button
+          type="button"
+          onClick={() => navigate("/dashboard")}
+          className="flex h-14 items-center gap-2 rounded-2xl bg-orange-500 px-8 font-semibold text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-orange-600"
+        >
+          Go to Dashboard
+          <ArrowRight size={18} />
+        </button>
+      </div>
+    </div>
+  );
 }

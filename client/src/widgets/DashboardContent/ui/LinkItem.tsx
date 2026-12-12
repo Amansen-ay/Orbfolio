@@ -6,14 +6,20 @@ import {
 
 type LinkItemProps = {
   link: {
+    id: string;
     title: string;
     url: string;
     icon: string;
     enabled: boolean;
   };
+  onToggle: () => void;
+  onEdit: () => void;
+  onDelete: () => void;
+  isToggling?: boolean;
+  isDeleting?: boolean;
 };
 
-export function LinkItem({ link }: LinkItemProps) {
+export function LinkItem({ link, onToggle, onEdit, onDelete, isToggling, isDeleting }: LinkItemProps) {
   return (
     <div
       className="
@@ -25,12 +31,12 @@ export function LinkItem({ link }: LinkItemProps) {
         border-zinc-200
         bg-white
         px-3
-        py-2    
+        py-2
         transition-all
         duration-200
         hover:border-orange-200
         hover:shadow-sm
-        
+
       "
     >
       {/* Left */}
@@ -91,12 +97,16 @@ export function LinkItem({ link }: LinkItemProps) {
         {/* Toggle */}
 
         <button
+          type="button"
+          onClick={onToggle}
+          disabled={isToggling}
           className={`
             relative
             h-6
             w-11
             rounded-full
             transition
+            disabled:opacity-60
             ${
               link.enabled
                 ? "bg-orange-500"
@@ -125,6 +135,8 @@ export function LinkItem({ link }: LinkItemProps) {
         {/* Edit */}
 
         <button
+          type="button"
+          onClick={onEdit}
           className="
             rounded-lg
             p-2
@@ -140,6 +152,9 @@ export function LinkItem({ link }: LinkItemProps) {
         {/* Delete */}
 
         <button
+          type="button"
+          onClick={onDelete}
+          disabled={isDeleting}
           className="
             rounded-lg
             p-2
@@ -147,6 +162,7 @@ export function LinkItem({ link }: LinkItemProps) {
             transition
             hover:bg-red-50
             hover:text-red-500
+            disabled:opacity-60
           "
         >
           <Trash2 size={18} />

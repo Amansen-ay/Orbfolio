@@ -1,6 +1,11 @@
 import { Search } from "lucide-react";
 
-export function SearchBar() {
+type SearchBarProps = {
+  value: string;
+  onChange: (value: string) => void;
+};
+
+export function SearchBar({ value, onChange }: SearchBarProps) {
   return (
     <div className="relative w-[360px]">
       <Search
@@ -17,6 +22,8 @@ export function SearchBar() {
       <input
         type="text"
         placeholder="Search links..."
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
         className="
           h-12
           w-full

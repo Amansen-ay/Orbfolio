@@ -15,6 +15,7 @@ import { ProfilePreviewPage } from "@/pages/ProfilePreview/ProfilePreviewPage";
 import { ProtectedRoute } from "@/features/auth/ui/ProtectedRoute";
 import { DashboardPage } from "@/pages/dashboard/DashboardPage";
 import {MyLinksPage} from '@/pages/myLinksPage/MyLinksPage';
+import {AppearancePage} from '@/pages/appearance/AppearancePage';
 
 
 export const router = createBrowserRouter([
@@ -116,6 +117,12 @@ export const router = createBrowserRouter([
         path:"/mylinks",
         element:(
             <MyLinksPage/>
+        )
+    },
+    {
+        path:"/appearance",
+        element:(
+            <AppearancePage/>
         )
     }
 ]);

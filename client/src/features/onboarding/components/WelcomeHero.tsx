@@ -15,7 +15,7 @@ export function WelcomeHero() {
     >
       {/* Logo */}
 
-      <div className="absolute left-12 top-10 flex items-center  gap-3">
+      <div className="absolute left-10 top-8 flex items-center  gap-3">
         <img
           src={logo}
           alt="Orbfolio"
@@ -28,12 +28,12 @@ export function WelcomeHero() {
       </div>
 
       {/* Rocket Placeholder */}
-      <img src={illustration} alt="Img not found" />
+      <img src={illustration} alt="" className="max-h-[60%] w-auto max-w-[80%] object-contain" />
 
       
       {/* Progress */}
 
-      <div className="absolute bottom-14 flex items-center gap-2">
+      <div className="absolute bottom-10 flex items-center gap-2">
         <div className="h-2 w-12 rounded-full bg-orange-500" />
 
         <div className="h-2 w-12 rounded-full bg-slate-200" />

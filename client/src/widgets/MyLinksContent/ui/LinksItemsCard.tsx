@@ -1,90 +1,93 @@
-import {
-  FaGithub,
-  FaLinkedinIn,
-  FaInstagram,
-  FaYoutube,
-} from "react-icons/fa";
+import { Link2 } from "lucide-react";
+import { LinkItem } from './LinkItem';
+import { getLinkVisual } from './linkVisual';
 
-import { FaXTwitter } from "react-icons/fa6";
+type ServerLink = {
+  id: string;
+  title: string;
+  url: string;
+  isActive: boolean;
+};
 
-import { Globe } from "lucide-react";
-import {LinkItem} from './LinkItem';
+type LinkItemsCardProps = {
+  links: ServerLink[];
+  hasAnyLinks: boolean;
+  isLoading: boolean;
+  onToggle: (link: ServerLink) => void;
+  onEdit: (link: ServerLink) => void;
+  onDelete: (link: ServerLink) => void;
+  togglingId?: string;
+  deletingId?: string;
+};
 
-export const links = [
-  {
-    id: "1",
-    title: "GitHub",
-    url: "https://github.com/amansen",
-    clicks: 203,
-    status: "published",
-    enabled: true,
-    icon: <FaGithub/>,
-    background: "bg-zinc-100",
-  },
-  {
-    id: "2",
-    title: "Portfolio",
-    url: "https://amansen.dev",
-    clicks: 156,
-    status: "published",
-    enabled: true,
-    icon: <Globe/>,
-    background: "bg-orange-100",
-  },
-  {
-    id: "3",
-    title: "Twitter / X",
-    url: "https://x.com/amansen",
-    clicks: 87,
-    status: "published",
-    enabled: true,
-    icon: <FaXTwitter/>,
-    background: "bg-sky-100",
-  },
-  {
-    id: "4",
-    title: "Instagram",
-    url: "https://instagram.com/amansen",
-    clicks: 342,
-    status: "hidden",
-    enabled: false,
-    icon: <FaInstagram/>,
-    background: "bg-pink-100",
-  },
-  {
-    id: "5",
-    title: "LinkedIn",
-    url: "https://linkedin.com/in/amansen",
-    clicks: 64,
-    status: "published",
-    enabled: true,
-    icon: <FaLinkedinIn/>,
-    background: "bg-blue-100",
-  },
-  {
-    id: "6",
-    title: "YouTube",
-    url: "https://youtube.com/@amansen",
-    clicks: 518,
-    status: "published",
-    enabled: true,
-    icon: <FaYoutube/>,
-    background: "bg-red-100",
-  },
-];
+export function LinkItemsCard({ links, hasAnyLinks, isLoading, onToggle, onEdit, onDelete, togglingId, deletingId }: LinkItemsCardProps) {
+  if (isLoading) {
+    return (
+      <p className="py-10 text-center text-sm text-zinc-500">
+        Loading links...
+      </p>
+    );
+  }
 
-export function LinkItemsCard(){
+  if (links.length === 0) {
+    return (
+      <div
+        className="
+          mt-3
+          flex
+          flex-col
+          items-center
+          gap-2
+          rounded-2xl
+          border
+          border-dashed
+          border-zinc-200
+          bg-white
+          px-4
+          py-14
+          text-center
+        "
+      >
+        <Link2 className="text-zinc-300" size={28} />
+
+        <p className="font-medium text-zinc-600">
+          {hasAnyLinks ? "No links match your search" : "No links yet"}
+        </p>
+
+        <p className="text-sm text-zinc-400">
+          {hasAnyLinks
+            ? "Try a different search term or filter."
+            : "Add your first link to start building your page."}
+        </p>
+      </div>
+    );
+  }
+
   return (
-    <>
     <main>
       <div>
-        {
-          links.map((link)=>(
-            <LinkItem key={link.id} title={link.title} url={link.url} clicks={link.clicks} enabled={link.enabled} icon={link.icon} background={link.background} id={link.id}/>
-          ))
-        }
+        {links.map((link) => {
+          const { icon, background } = getLinkVisual(link.url);
+
+          return (
+            <LinkItem
+              key={link.id}
+              id={link.id}
+              title={link.title}
+              url={link.url}
+              clicks={0}
+              enabled={link.isActive}
+              icon={icon}
+              background={background}
+              onToggle={() => onToggle(link)}
+              onEdit={() => onEdit(link)}
+              onDelete={() => onDelete(link)}
+              isToggling={togglingId === link.id}
+              isDeleting={deletingId === link.id}
+            />
+          );
+        })}
       </div>
     </main>
-    </>
   )
 }

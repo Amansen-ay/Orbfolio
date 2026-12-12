@@ -8,6 +8,8 @@ import {
   ChevronDown,
 } from "lucide-react";
 import {useNavigate} from 'react-router-dom';
+import {useCurrentUser} from '@/shared/hooks/useCurrentUser';
+
 
 const navigation = [
   {
@@ -48,6 +50,7 @@ type SidebarProps = {
 
 export function Sidebar({ isOpen }: SidebarProps) {
     const navigate = useNavigate();
+    const {data,isLoading} = useCurrentUser();
   return (
     <aside
       className={`
@@ -138,7 +141,7 @@ export function Sidebar({ isOpen }: SidebarProps) {
         "
       >
         <img
-          src="https://i.pravatar.cc/100"
+          src={data?.avatar}
           alt=""
           className="h-10 w-10 rounded-full object-cover"
         />

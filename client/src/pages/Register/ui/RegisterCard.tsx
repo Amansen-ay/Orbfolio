@@ -3,7 +3,7 @@ import { FcGoogle } from "react-icons/fc";
 import { FaGithub } from "react-icons/fa";
 import { useState } from 'react';
 import { api } from '@/shared/api/axiosInstance';
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/features/auth/model/AuthContext";
 import axios from "axios";
 
@@ -69,10 +69,14 @@ export function RegisterCard() {
             navigate("/onboarding/welcome");
         } catch (error) {
             if (axios.isAxiosError(error)) {
-                console.log("STATUS:", error.response?.status);
-                console.log("BACKEND DATA:", error.response?.data);
+                if (!error.response) {
+                    setError("Can't reach the server. Please make sure it's running and try again.");
+                } else {
+                    setError(error.response.data?.message ?? "Registration failed. Please try again.");
+                }
             } else {
                 console.error(error);
+                setError("Something went wrong. Please try again.");
             }
         } finally {
             setIsLoading(false);
@@ -365,12 +369,12 @@ export function RegisterCard() {
 
                     <p className="mt-8 text-center text-slate-500">
                         Already have an account?{" "}
-                        <button
-                            type="button"
-                            className="font-semibold text-orange-500 transition-colors hover:text-orange-600"
+                        <Link
+                          to="/login"
+                          className="font-semibold text-orange-500 transition-colors hover:text-orange-600"
                         >
-                            Login
-                        </button>
+                          Login
+                        </Link>
                     </p>
                 </form>
             </div>

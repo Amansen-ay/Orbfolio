@@ -1,11 +1,9 @@
 import {
   GripVertical,
   Pencil,
-  Copy,
   Trash2,
   MoreHorizontal,
   BarChart3,
-  
 } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -17,10 +15,15 @@ type LinkItemProps = {
   clicks: number,
   enabled: boolean,
   icon: ReactNode,
-  background: string
+  background: string,
+  onToggle: () => void,
+  onEdit: () => void,
+  onDelete: () => void,
+  isToggling?: boolean,
+  isDeleting?: boolean,
 }
 
-export function LinkItem({ id, title, url, clicks,enabled, icon, background }: LinkItemProps) {
+export function LinkItem({ title, url, clicks, enabled, icon, background, onToggle, onEdit, onDelete, isToggling, isDeleting }: LinkItemProps) {
   return (
     <div
       className="
@@ -95,17 +98,20 @@ export function LinkItem({ id, title, url, clicks,enabled, icon, background }: L
             {/* Status */}
 
             <span
-              className="
+              className={`
                 rounded-full
-                bg-green-100
                 px-3
                 py-1
                 text-xs
                 font-semibold
-                text-green-600
-              "
+                ${
+                  enabled
+                    ? "bg-green-100 text-green-600"
+                    : "bg-zinc-100 text-zinc-500"
+                }
+              `}
             >
-              ● {status}
+              ● {enabled ? "Published" : "Hidden"}
             </span>
 
           </div>
@@ -125,7 +131,8 @@ export function LinkItem({ id, title, url, clicks,enabled, icon, background }: L
           <input
             type="checkbox"
             checked={enabled}
-            readOnly
+            disabled={isToggling}
+            onChange={onToggle}
             className="peer sr-only"
           />
 
@@ -159,6 +166,8 @@ export function LinkItem({ id, title, url, clicks,enabled, icon, background }: L
         <div className="flex items-center gap-2">
 
           <button
+            type="button"
+            onClick={onEdit}
             className="
               rounded-xl
               border
@@ -173,20 +182,9 @@ export function LinkItem({ id, title, url, clicks,enabled, icon, background }: L
           </button>
 
           <button
-            className="
-              rounded-xl
-              border
-              border-zinc-200
-              p-3
-              transition
-              hover:border-orange-200
-              hover:bg-orange-50
-            "
-          >
-            <Copy size={18} />
-          </button>
-
-          <button
+            type="button"
+            onClick={onDelete}
+            disabled={isDeleting}
             className="
               rounded-xl
               border
@@ -196,12 +194,14 @@ export function LinkItem({ id, title, url, clicks,enabled, icon, background }: L
               transition
               hover:border-red-200
               hover:bg-red-50
+              disabled:opacity-60
             "
           >
             <Trash2 size={18} />
           </button>
 
           <button
+            type="button"
             className="
               rounded-xl
               border

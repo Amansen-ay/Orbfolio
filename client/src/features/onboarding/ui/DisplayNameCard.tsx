@@ -1,3 +1,4 @@
+import { useSyncPreview } from "../model/previewContext";
 import { User, ArrowRight, ArrowLeft } from "lucide-react";
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
@@ -9,6 +10,7 @@ export function DisplayNameCard() {
   const { token } = useAuth();
   const navigate = useNavigate();
   const [displayName, setDisplayName] = useState("");
+  useSyncPreview("displayName", displayName);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -71,7 +73,7 @@ return (
     </div>
 
     {/* Heading */}
-    <h1 className="mt-10 text-6xl font-black leading-tight text-slate-900">
+    <h1 className="mt-6 text-5xl font-black leading-[1.05] text-slate-900">
       What's your{" "}
       <span className="text-orange-500">
         display name?
@@ -79,12 +81,12 @@ return (
     </h1>
 
     {/* Subtitle */}
-    <p className="mt-5 text-xl leading-relaxed text-slate-500">
+    <p className="mt-3 text-lg leading-relaxed text-slate-500">
       This is how people will see you on your profile.
     </p>
 
     {/* Form */}
-    <form className="mt-12 space-y-4" onSubmit={handleSubmit}>
+    <form className="mt-8 space-y-4" onSubmit={handleSubmit}>
       <div>
         <label className="mb-3 block text-sm font-semibold text-slate-700">
           Display Name
@@ -93,7 +95,7 @@ return (
         <div
           className="
               flex
-              h-16
+              h-14
               items-center
               gap-4
               rounded-2xl
@@ -135,7 +137,7 @@ return (
       </p>
 
       {/* Buttons */}
-      <div className="mt-16 flex items-center justify-between">
+      <div className="mt-10 flex items-center justify-between">
         <button
           type="button"
           className="

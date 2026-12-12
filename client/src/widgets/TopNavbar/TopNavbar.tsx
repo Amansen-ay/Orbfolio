@@ -3,8 +3,10 @@ import { Bell, Search, PanelLeftClose } from "lucide-react";
 type TopNavbarProps = {
     onToggleSidebar: () => void;
 };
+import {useCurrentUser} from '@/shared/hooks/useCurrentUser';
 
 export function TopNavbar({ onToggleSidebar }: TopNavbarProps) {
+    const {data,isLoading} = useCurrentUser();
     return (
         <header className="sticky top-0 z-20 flex h-20 items-center justify-between border-b border-zinc-200 bg-white px-8">
 
@@ -125,7 +127,7 @@ export function TopNavbar({ onToggleSidebar }: TopNavbarProps) {
           "
                 >
                     <img
-                        src="https://i.pravatar.cc/150"
+                        src={data?.avatar}
                         alt=""
                         className="h-11 w-11 object-cover"
                     />

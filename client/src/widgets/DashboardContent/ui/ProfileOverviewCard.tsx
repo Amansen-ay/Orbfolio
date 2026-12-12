@@ -4,8 +4,12 @@ import {
   ExternalLink,
   MoreHorizontal,
 } from "lucide-react";
+import {useCurrentUser} from '@/shared/hooks/useCurrentUser';
 
 export function ProfileOverviewCard() {
+  const {data,isLoading} = useCurrentUser();
+  
+
   return (
     <section
       className="
@@ -37,7 +41,7 @@ export function ProfileOverviewCard() {
             />
 
             <span className="text-md font-semibold text-orange-500">
-              orbfolio.com/amansen
+              orbfolio.com/{data?.username}
             </span>
 
             <button

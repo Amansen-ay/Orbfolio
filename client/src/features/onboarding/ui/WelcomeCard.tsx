@@ -18,17 +18,17 @@ export function WelcomeCard() {
         Step 1 of 7
       </p>
 
-      <h1 className="text-6xl font-bold leading-tight text-slate-900">
+      <h1 className="text-5xl font-bold leading-tight text-slate-900">
         Welcome to Orbfolio! 👋
       </h1>
 
-      <p className="mt-6 max-w-lg text-xl leading-9 text-slate-500">
+      <p className="mt-4 max-w-lg text-lg leading-8 text-slate-500">
         Let's set up your profile and create your digital identity.
       </p>
 
       {/* Features */}
 
-      <div className="mt-12 space-y-5">
+      <div className="mt-8 space-y-5">
 
         <div className="flex items-center gap-5">
           <div className="rounded-2xl bg-orange-100 p-3">

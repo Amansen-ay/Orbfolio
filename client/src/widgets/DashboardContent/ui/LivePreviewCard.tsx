@@ -4,17 +4,27 @@ import {
   MapPin,
   Palette,
   Globe,
+  Link2,
 } from "lucide-react";
 
-import {
-  FaGithub,
-  FaLinkedinIn,
-  FaTwitter,
-} from "react-icons/fa";
+import { useNavigate } from 'react-router-dom';
+import { useCurrentUser } from '@/shared/hooks/useCurrentUser';
+import { useCurrentLinks } from '@/shared/hooks/useCurrentLinks';
+import { getPreviewIcon } from './previewIcon';
 
-import { MdEmail } from "react-icons/md";
+type ServerLink = {
+  id: string;
+  title: string;
+  url: string;
+  isActive: boolean;
+};
 
 export function LivePreviewCard() {
+  const navigate = useNavigate();
+  const { data } = useCurrentUser();
+  const { data: linksData } = useCurrentLinks();
+  const activeLinks: ServerLink[] = (linksData ?? []).filter((link: ServerLink) => link.isActive);
+
   return (
     <section className="rounded-lg border border-zinc-200 bg-white p-5 shadow-sm">
       {/* Header */}
@@ -60,7 +70,7 @@ export function LivePreviewCard() {
           {/* Avatar */}
 
           <img
-            src="https://i.pravatar.cc/200"
+            src={data?.avatar}
             alt=""
             className="mx-auto h-16 w-16 rounded-full border-2 border-orange-500 object-cover"
           />
@@ -68,25 +78,24 @@ export function LivePreviewCard() {
           {/* Name */}
 
           <h2 className="mt-3 text-center text-xl font-bold text-zinc-900">
-            Aman Sen
+            {data?.displayName}
           </h2>
 
           <p className="mt-1 text-center text-sm font-medium text-orange-500">
-            @amansen
+            @{data?.username}
           </p>
 
           {/* Bio */}
 
           <p className="mx-auto mt-4 max-w-[180px] text-center text-xs leading-5 text-zinc-500">
-            Full Stack Developer passionate about building beautiful
-            digital experiences.
+            {data?.bio}
           </p>
 
           {/* Location */}
 
           <div className="mt-4 flex items-center justify-center gap-1 text-xs text-zinc-500">
             <MapPin size={13} className="text-orange-500" />
-            Uttar Pradesh, India
+            {data?.state}, {data?.country}
           </div>
 
           {/* Links */}
@@ -97,49 +106,44 @@ export function LivePreviewCard() {
               Portfolio
             </button>
 
-            {[
-              {
-                icon: <FaGithub size={15} />,
-                text: "GitHub",
-              },
-              {
-                icon: <FaLinkedinIn size={15} />,
-                text: "LinkedIn",
-              },
-              {
-                icon: <FaTwitter size={15} />,
-                text: "Twitter",
-              },
-              {
-                icon: <MdEmail size={16} />,
-                text: "Email Me",
-              },
-            ].map((item) => (
-              <button
-                key={item.text}
-                className="
-                  flex
-                  h-10
-                  items-center
-                  gap-3
-                  rounded-xl
-                  border
-                  border-orange-200
-                  px-4
-                  text-sm
-                  font-medium
-                  text-zinc-700
-                  transition
-                  hover:bg-orange-50
-                "
-              >
-                <span className="text-zinc-700">{item.icon}</span>
+            {activeLinks.length === 0 ? (
+              <div className="flex flex-col items-center gap-1 rounded-xl border border-dashed border-zinc-200 px-3 py-6 text-center">
+                <Link2 size={18} className="text-zinc-300" />
+                <p className="text-xs text-zinc-400">
+                  Your links will appear here
+                </p>
+              </div>
+            ) : (
+              activeLinks.map((link) => (
+                <a
+                  key={link.id}
+                  href={link.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="
+                    flex
+                    h-10
+                    items-center
+                    gap-3
+                    rounded-xl
+                    border
+                    border-orange-200
+                    px-4
+                    text-sm
+                    font-medium
+                    text-zinc-700
+                    transition
+                    hover:bg-orange-50
+                  "
+                >
+                  <span className="text-zinc-700">{getPreviewIcon(link.url)}</span>
 
-                <span className="flex-1 text-center pr-4">
-                  {item.text}
-                </span>
-              </button>
-            ))}
+                  <span className="flex-1 truncate text-center pr-4">
+                    {link.title}
+                  </span>
+                </a>
+              ))
+            )}
           </div>
         </div>
       </div>
@@ -147,6 +151,7 @@ export function LivePreviewCard() {
       {/* Footer */}
 
       <button
+        onClick={() => navigate('/appearance')}
         className="
           mt-6
           flex

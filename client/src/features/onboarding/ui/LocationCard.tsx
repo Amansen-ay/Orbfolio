@@ -1,28 +1,49 @@
+import { useSyncPreview } from "../model/previewContext";
 import {
   ArrowLeft,
   ArrowRight,
-  ChevronDown,
 } from "lucide-react";
 import { Country, State } from "country-state-city";
 import { useNavigate } from 'react-router-dom';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { Select } from '@/shared/ui/Select';
 import { api } from '@/shared/api/axiosInstance';
 import { useAuth } from '@/features/auth/model/AuthContext';
 import axios from 'axios';
 
+
+const countries = Country.getAllCountries();
 
 export function LocationCard() {
   const [countryCode, setCountryCode] = useState("");
   const [stateCode, setStateCode] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
-  const countries = Country.getAllCountries();
   const { token } = useAuth();
-  const states = countryCode
-    ? State.getStatesOfCountry(countryCode)
-    : [];
+  const states = useMemo(
+    () => (countryCode ? State.getStatesOfCountry(countryCode) : []),
+    [countryCode]
+  );
 
   const navigate = useNavigate();
+
+  const countryOptions = useMemo(
+    () =>
+      countries.map((country) => ({
+        value: country.isoCode,
+        label: country.name,
+      })),
+    []
+  );
+
+  const stateOptions = useMemo(
+    () => states.map((state) => ({ value: state.isoCode, label: state.name })),
+    [states]
+  );
+
+  const previewCountry = countryCode ? Country.getCountryByCode(countryCode)?.name : undefined;
+  const previewState = countryCode && stateCode ? State.getStateByCodeAndCountry(stateCode, countryCode)?.name : undefined;
+  useSyncPreview("location", [previewState, previewCountry].filter(Boolean).join(", ") || undefined);
 
   async function handleSubmit(e: React.SyntheticEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -80,7 +101,7 @@ export function LocationCard() {
     <div className="w-full max-w-xl">
       {/* Step */}
 
-      <p className="mt-15 text-lg font-semibold text-orange-500">
+      <p className="text-lg font-semibold text-orange-500">
         Step 6 of 7
       </p>
 
@@ -98,7 +119,7 @@ export function LocationCard() {
 
       {/* Heading */}
 
-      <h1 className="mt-10 text-6xl font-black leading-tight text-slate-900">
+      <h1 className="mt-6 text-5xl font-black leading-[1.05] text-slate-900">
         Where are you{" "}
         <span className="text-orange-500">
           located?
@@ -107,142 +128,48 @@ export function LocationCard() {
 
       {/* Subtitle */}
 
-      <p className="mt-5 text-xl leading-relaxed text-slate-500">
+      <p className="mt-3 text-lg leading-relaxed text-slate-500">
         This helps people know more about you.
       </p>
 
       {/* Country */}
 
-      <div className="mt-8">
-        <label className="mb-3 block text-sm font-semibold text-slate-700">
-          Country
-        </label>
-
-        <div className="relative">
-          <select
-            className="
-              h-16
-              w-full
-              appearance-none
-              rounded-2xl
-              border
-              border-slate-200
-              bg-white
-              px-5
-              pr-12
-              text-lg
-              outline-none
-              transition-all
-              duration-300
-              focus:border-orange-500
-              focus:ring-4
-              focus:ring-orange-100
-            "
-            value={countryCode}
-            onChange={(e) => {
-              setCountryCode(e.target.value);
-              setStateCode("");
-              setError("")
-            }}
-          >
-            <option value="">Select your country</option>
-
-            {countries.map((country) => (
-              <option
-                key={country.isoCode}
-                value={country.isoCode}
-              >
-                {country.name}
-              </option>
-            ))}
-          </select>
-
-          <ChevronDown
-            size={20}
-            className="
-              pointer-events-none
-              absolute
-              right-5
-              top-1/2
-              -translate-y-1/2
-              text-slate-400
-            "
-          />
-        </div>
-      </div>
-      <div className="mt-[10px] text-sm font-medium text-red-600">
-        {error === "Please select the country" && "Please select the country"}
-      </div>
-
+      <Select
+        className="mt-8"
+        label="Country"
+        placeholder="Select your country"
+        searchPlaceholder="Search countries..."
+        options={countryOptions}
+        value={countryCode}
+        onChange={(code) => {
+          setCountryCode(code);
+          setStateCode("");
+          setError("");
+        }}
+        error={error === "Please select the country" ? error : undefined}
+      />
 
       {/* State */}
 
-      <div className="mt-8">
-        <label className="mb-3 block text-sm font-semibold text-slate-700">
-          State
-        </label>
-
-        <div className="relative">
-          <select
-            className="
-              h-16
-              w-full
-              appearance-none
-              rounded-2xl
-              border
-              border-slate-200
-              bg-white
-              px-5
-              pr-12
-              text-lg
-              outline-none
-              transition-all
-              duration-300
-              focus:border-orange-500
-              focus:ring-4
-              focus:ring-orange-100
-            "
-            value={stateCode}
-            onChange={(e) => {
-              setStateCode(e.target.value)
-              setError("")
-            }
-            }
-            disabled={!countryCode}
-          >
-            <option value="">Select your state</option>
-
-            {states.map((state) => (
-              <option
-                key={state.isoCode}
-                value={state.isoCode}
-              >
-                {state.name}
-              </option>
-            ))}
-          </select>
-
-
-          <ChevronDown
-            size={20}
-            className="
-              pointer-events-none
-              absolute
-              right-5
-              top-1/2
-              -translate-y-1/2
-              text-slate-400
-            "
-          />
-        </div>
-      </div>
-      <div className="mt-[10px] text-sm font-medium text-red-600">
-        {error === "Please select the state" && "Please select the state"}
-      </div>
+      <Select
+        className="mt-6"
+        label="State"
+        placeholder={countryCode ? "Select your state" : "Select a country first"}
+        searchPlaceholder="Search states..."
+        options={stateOptions}
+        value={stateCode}
+        onChange={(code) => {
+          setStateCode(code);
+          setError("");
+        }}
+        disabled={!countryCode}
+        emptyMessage="No states found"
+        error={error === "Please select the state" ? error : undefined}
+      />
 
       {/* Buttons */}
 
-      <form onSubmit={handleSubmit} className="mb-14 mt-10 flex items-center justify-between">
+      <form onSubmit={handleSubmit} className="mt-8 flex items-center justify-between">
         <button
           type="button"
           className="

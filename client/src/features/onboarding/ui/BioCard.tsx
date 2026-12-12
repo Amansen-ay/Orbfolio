@@ -1,3 +1,4 @@
+import { useSyncPreview } from "../model/previewContext";
 import {
   ArrowLeft,
   ArrowRight,
@@ -12,6 +13,7 @@ import { useAuth } from '@/features/auth/model/AuthContext';
 export function BioCard() {
   const navigate = useNavigate();
   const [bio, setBio] = useState("");
+  useSyncPreview("bio", bio);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   const { token } = useAuth();
@@ -60,7 +62,7 @@ export function BioCard() {
   }
 
     return (
-      <div className="mt-15 w-full max-w-xl">
+      <div className="w-full max-w-xl">
         {/* Step */}
 
         <p className="text-lg font-semibold text-orange-500">
@@ -81,7 +83,7 @@ export function BioCard() {
 
         {/* Heading */}
 
-        <h1 className="mt-10 text-6xl font-black leading-tight text-slate-900">
+        <h1 className="mt-6 text-5xl font-black leading-[1.05] text-slate-900">
           Write a short{" "}
           <span className="text-orange-500">
             bio
@@ -90,7 +92,7 @@ export function BioCard() {
 
         {/* Subtitle */}
 
-        <p className="mt-5 text-xl leading-relaxed text-slate-500">
+        <p className="mt-3 text-lg leading-relaxed text-slate-500">
           Tell people about yourself.
         </p>
 
@@ -106,7 +108,7 @@ export function BioCard() {
             maxLength={160}
             placeholder="Software Developer who loves building clean and impactful digital experiences."
             className="
-            h-56
+            h-40
             w-full
             resize-none
             rounded-3xl
@@ -145,7 +147,7 @@ export function BioCard() {
 
         {/* Buttons */}
 
-        <div className="mb-14 mt-8 flex items-center justify-between">
+        <div className="mt-8 flex items-center justify-between">
           {/* Back */}
 
           <button

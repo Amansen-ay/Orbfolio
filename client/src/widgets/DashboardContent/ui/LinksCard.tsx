@@ -1,38 +1,27 @@
-import { Plus } from "lucide-react";
+import { useState } from "react";
+import { Plus, Link2 } from "lucide-react";
 import { LinkItem } from "./LinkItem";
+import { LinkFormModal } from "@/features/links/ui/LinkFormModal";
+import { getLinkIcon } from "./linkIcon";
+import { useCurrentLinks } from '@/shared/hooks/useCurrentLinks';
+import { useUpdateLink } from '@/shared/hooks/useUpdateLink';
+import { useDeleteLink } from '@/shared/hooks/useDeleteLink';
 
-const links = [
-  {
-    id: 1,
-    title: "Twitter",
-    url: "https://twitter.com/amansen",
-    icon: "𝕏",
-    enabled: true,
-  },
-  {
-    id: 2,
-    title: "Instagram",
-    url: "https://instagram.com/amansen",
-    icon: "📸",
-    enabled: true,
-  },
-  {
-    id: 3,
-    title: "YouTube",
-    url: "https://youtube.com/@amansen",
-    icon: "▶",
-    enabled: true,
-  },
-  {
-    id: 4,
-    title: "GitHub",
-    url: "https://github.com/amansen",
-    icon: "GH",
-    enabled: true,
-  },
-];
+type ServerLink = {
+  id: string;
+  title: string;
+  url: string;
+  isActive: boolean;
+};
 
 export function LinksCard() {
+  const { data, isLoading } = useCurrentLinks();
+  const { mutate: updateLink, isPending: isUpdating, variables: updateVariables } = useUpdateLink();
+  const { mutate: deleteLink, isPending: isDeleting, variables: deleteVariables } = useDeleteLink();
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [editingLink, setEditingLink] = useState<ServerLink | null>(null);
+  const links: ServerLink[] = data ?? [];
+
   return (
     <section
       className="
@@ -61,6 +50,7 @@ export function LinksCard() {
         </div>
 
         <button
+          onClick={() => setIsAddModalOpen(true)}
           className="
             flex
             items-center
@@ -86,30 +76,90 @@ export function LinksCard() {
 
       <div className="mt-6 flex flex-col gap-3">
 
-        {links.map((link) => (
-          <LinkItem
-            key={link.id}
-            link={link}
-          />
-        ))}
+        {isLoading ? (
+          <p className="py-6 text-center text-sm text-zinc-500">
+            Loading links...
+          </p>
+        ) : links.length === 0 ? (
+          <div
+            className="
+              flex
+              flex-col
+              items-center
+              gap-2
+              rounded-lg
+              border
+              border-dashed
+              border-zinc-200
+              px-4
+              py-10
+              text-center
+            "
+          >
+            <Link2 className="text-zinc-300" size={28} />
+
+            <p className="font-medium text-zinc-600">
+              No links yet
+            </p>
+
+            <p className="text-sm text-zinc-400">
+              Add your first link to start building your page.
+            </p>
+          </div>
+        ) : (
+          links.map((link) => (
+            <LinkItem
+              key={link.id}
+              link={{
+                id: link.id,
+                title: link.title,
+                url: link.url,
+                icon: getLinkIcon(link.url),
+                enabled: link.isActive,
+              }}
+              onToggle={() => updateLink({ id: link.id, isActive: !link.isActive })}
+              onEdit={() => setEditingLink(link)}
+              onDelete={() => {
+                if (window.confirm(`Delete "${link.title}"?`)) {
+                  deleteLink(link.id);
+                }
+              }}
+              isToggling={isUpdating && updateVariables?.id === link.id}
+              isDeleting={isDeleting && deleteVariables === link.id}
+            />
+          ))
+        )}
 
       </div>
 
       {/* Footer */}
 
-      <button
-        className="
-          mt-4
-          w-full
-          text-center
-          font-semibold
-          text-orange-500
-          transition
-          hover:text-orange-600
-        "
-      >
-        View All Links →
-      </button>
+      {links.length > 0 && (
+        <button
+          className="
+            mt-4
+            w-full
+            text-center
+            font-semibold
+            text-orange-500
+            transition
+            hover:text-orange-600
+          "
+        >
+          View All Links →
+        </button>
+      )}
+
+      {isAddModalOpen && (
+        <LinkFormModal onClose={() => setIsAddModalOpen(false)} />
+      )}
+
+      {editingLink && (
+        <LinkFormModal
+          link={editingLink}
+          onClose={() => setEditingLink(null)}
+        />
+      )}
 
     </section>
   );

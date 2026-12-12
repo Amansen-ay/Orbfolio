@@ -3,6 +3,7 @@ import { AddLinkInput } from '../addLinkInput.js';
 import { Link } from '../../../domain/links/link.js';
 import { randomUUID } from "node:crypto";
 import { MAX_TITLE_LENGTH, FREE_MAX_LINKS } from '../../../domain/links/linkConstants.js';
+import { normalizeUrl } from '../../../domain/links/normalizeUrl.js';
 
 export class AddLink {
 
@@ -25,21 +26,7 @@ export class AddLink {
             throw new Error("Title must not exceed 50 characters.")
         }
         
-        let url: URL;
-
-        try {
-            const rawUrl = input.url.trim();
-            url = new URL(rawUrl);
-
-        }
-        catch {
-            throw new Error("Invalid URL")
-        }
-
-
-        if (url.protocol !== "http:" && url.protocol !== "https:") {
-            throw new Error("URL must use http or https.")
-        }
+        const url = normalizeUrl(input.url);
 
         const numberOfLinksAdded = await this.addLinkRepository.countByUserId(input.userId);
 
@@ -53,7 +40,7 @@ export class AddLink {
             id: randomUUID(),
             userId: input.userId,
             title: input.title.trim(),
-            url: url.toString(),
+            url,
             order: nextOrder,
             isActive: true,
             createdAt: new Date(),
