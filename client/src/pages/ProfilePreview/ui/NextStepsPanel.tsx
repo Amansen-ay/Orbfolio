@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Check, ChevronRight, Copy, Link2, Palette, Share2, type LucideIcon } from "lucide-react";
 import { useCurrentUser } from "@/shared/hooks/useCurrentUser";
 import { useCurrentLinks } from "@/shared/hooks/useCurrentLinks";
-import { publicProfileUrl } from "@/shared/config/site";
+import { displayProfileUrl, publicProfileUrl } from "@/shared/config/site";
 
 type CurrentUser = {
   username?: string;
@@ -25,6 +25,7 @@ export function NextStepsPanel() {
   const links = (linksData ?? []) as ServerLink[];
   const activeLinkCount = links.filter((link) => link.isActive).length;
   const profileUrl = user.username ? publicProfileUrl(user.username) : undefined;
+  const profileLabel = user.username ? displayProfileUrl(user.username) : undefined;
 
   // What makes a profile "complete": what onboarding asks for, plus at least one link.
   const checks = [
@@ -40,7 +41,7 @@ export function NextStepsPanel() {
   async function copyLink() {
     if (!profileUrl) return;
     try {
-      await navigator.clipboard.writeText(`https://${profileUrl}`);
+      await navigator.clipboard.writeText(profileUrl);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -84,7 +85,7 @@ export function NextStepsPanel() {
         <StepRow
           icon={Share2}
           title={copied ? "Link copied!" : "Share your profile"}
-          subtitle={profileUrl ?? "Set a username first"}
+          subtitle={profileLabel ?? "Set a username first"}
           done={copied}
           trailing={copied ? <Check size={18} className="text-emerald-500" /> : <Copy size={16} className="text-slate-400 group-hover:text-orange-500" />}
           onClick={copyLink}

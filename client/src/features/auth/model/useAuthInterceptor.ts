@@ -12,7 +12,10 @@ export function useAuthInterceptor() {
             },
 
             (error) => {
-                if (error.response?.status === 401) {
+                // Only a rejected *logged-in* request means the session is invalid. Public requests
+                // (like viewing someone's profile) must never log the user out.
+                const sentToken = Boolean(error.config?.headers?.Authorization);
+                if (error.response?.status === 401 && sentToken) {
                     logout();
                 }
 

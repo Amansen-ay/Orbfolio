@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Check, Copy, Eye, PartyPopper } from "lucide-react";
 import { useCurrentUser } from "@/shared/hooks/useCurrentUser";
-import { publicProfileUrl } from "@/shared/config/site";
+import { displayProfileUrl, publicProfileUrl } from "@/shared/config/site";
 
 const TOTAL_STEPS = 7;
 
@@ -22,6 +22,7 @@ export function CompletionCard() {
 
   const name = user.displayName || [user.firstName, user.lastName].filter(Boolean).join(" ");
   const profileUrl = user.username ? publicProfileUrl(user.username) : undefined;
+  const profileLabel = user.username ? displayProfileUrl(user.username) : undefined;
   const initials = name
     .split(/\s+/)
     .slice(0, 2)
@@ -31,7 +32,7 @@ export function CompletionCard() {
   async function copyLink() {
     if (!profileUrl) return;
     try {
-      await navigator.clipboard.writeText(`https://${profileUrl}`);
+      await navigator.clipboard.writeText(profileUrl);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -79,7 +80,7 @@ export function CompletionCard() {
 
         <div className="min-w-0 flex-1">
           <p className="truncate font-bold text-slate-900">
-            {profileUrl ?? "Your profile link"}
+            {profileLabel ?? "Your profile link"}
           </p>
           <p className="mt-0.5 text-sm text-slate-500">
             {copied ? "Link copied to clipboard!" : "Share your profile and start connecting!"}

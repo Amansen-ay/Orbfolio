@@ -1,14 +1,32 @@
 import {
   Globe,
   Copy,
+  Check,
   ExternalLink,
   MoreHorizontal,
 } from "lucide-react";
+import { useState } from "react";
 import {useCurrentUser} from '@/shared/hooks/useCurrentUser';
+import { displayProfileUrl, publicProfileUrl } from '@/shared/config/site';
 
 export function ProfileOverviewCard() {
-  const {data,isLoading} = useCurrentUser();
-  
+  const { data } = useCurrentUser();
+  const [copied, setCopied] = useState(false);
+
+  const username: string | undefined = data?.username;
+  const profileUrl = username ? publicProfileUrl(username) : undefined;
+
+  async function copyLink() {
+    if (!profileUrl) return;
+    try {
+      await navigator.clipboard.writeText(profileUrl);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard can be blocked; the link is still visible to copy by hand.
+    }
+  }
+
 
   return (
     <section
@@ -40,11 +58,25 @@ export function ProfileOverviewCard() {
               className="text-orange-500"
             />
 
-            <span className="text-md font-semibold text-orange-500">
-              orbfolio.com/{data?.username}
-            </span>
+            {profileUrl ? (
+              <a
+                href={profileUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-md font-semibold text-orange-500 hover:underline"
+              >
+                {displayProfileUrl(username!)}
+              </a>
+            ) : (
+              <span className="text-md font-semibold text-zinc-400">No username yet</span>
+            )}
 
             <button
+              type="button"
+              onClick={copyLink}
+              disabled={!profileUrl}
+              aria-label="Copy profile link"
+              title={copied ? "Copied!" : "Copy link"}
               className="
                 flex
                 h-10
@@ -59,7 +91,7 @@ export function ProfileOverviewCard() {
                 hover:bg-orange-50
               "
             >
-              <Copy size={17} />
+              {copied ? <Check size={17} className="text-green-600" /> : <Copy size={17} />}
             </button>
 
           </div>
@@ -70,7 +102,11 @@ export function ProfileOverviewCard() {
 
         <div className="flex items-center gap-3">
 
-          <button
+          <a
+            href={profileUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-disabled={!profileUrl}
             className="
               flex
               items-center
@@ -91,7 +127,7 @@ export function ProfileOverviewCard() {
             View My Page
 
             <ExternalLink size={17} />
-          </button>
+          </a>
 
           <button
             className="

@@ -1,28 +1,6 @@
-import { Sidebar } from '@/widgets/Sidebar/Sidebar';
-import { TopNavbar } from '@/widgets/TopNavbar/TopNavbar';
-import { useState } from "react";
-import {MyLinksContent} from '@/widgets/MyLinksContent/MyLinksContent';
+import { MyLinksContent } from '@/widgets/MyLinksContent/MyLinksContent';
 
+// Rendered inside AppLayout, which provides the sidebar and top bar.
 export function MyLinksPage() {
-    const [isSidebarOpen, setIsSidebarOpen] = useState(true);
-    return (
-        <section className='flex'>
-            <aside>
-                <Sidebar isOpen={isSidebarOpen} />
-            </aside>
-            <main className="flex h-screen flex-1 flex-col overflow-hidden">
-
-                <header>
-                    <TopNavbar onToggleSidebar={() =>
-                        setIsSidebarOpen((prev) => !prev)
-                    } />
-                </header>
-
-                <section className="flex-1 overflow-y-auto">
-                    <MyLinksContent/>
-                </section>
-            </main>
-        </section>
-
-    )
+    return <MyLinksContent />;
 }

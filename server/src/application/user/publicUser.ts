@@ -1,3 +1,13 @@
+export interface PublicLink {
+    id: string;
+    title: string;
+    url: string;
+}
+
+/**
+ * What anyone (no login) can see on a user's public page.
+ * Private fields like email and date of birth are deliberately left out.
+ */
 export interface PublicUser {
     firstName: string;
     lastName: string;
@@ -7,5 +17,5 @@ export interface PublicUser {
     avatar?: string;
     country?: string;
     state?: string;
-    dateOfBirth?:Date
+    links: PublicLink[];
 }

@@ -16,6 +16,6 @@ export const tokenProvider = new JwtTokenProvider();
 export const loginUser = new LoginUser(repo, hasher, tokenProvider);
 export const registerUser = new RegisterUser(repo, hasher,tokenProvider);
 export const updateProfile = new UpdateProfile(repo);
-export const getpublicUser = new GetPublicUser(repo);
+export const getpublicUser = new GetPublicUser(repo, new mongooseAddLinkRepository());
 export const getCurrentUser = new GetCurrentUser(repo);
 

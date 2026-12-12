@@ -1,19 +1,34 @@
 import { UserRepository } from '../ports/userRepository.js';
-import type { PublicUser} from '../publicUser.js';
+import type { AddLinkRepository } from '../../links/ports/addLinkRepository.js';
+import type { PublicUser } from '../publicUser.js';
+
+export class PublicUserNotFoundError extends Error {
+    constructor() {
+        super("User not found");
+        this.name = "PublicUserNotFoundError";
+    }
+}
 
 export class GetPublicUser {
     private userRepository: UserRepository;
+    private linkRepository: AddLinkRepository;
 
     constructor(
-        userRepository: UserRepository
+        userRepository: UserRepository,
+        linkRepository: AddLinkRepository
     ) {
-        this.userRepository = userRepository
+        this.userRepository = userRepository;
+        this.linkRepository = linkRepository;
     }
+
     async execute(username: string): Promise<PublicUser> {
         const user = await this.userRepository.findByUsername(username);
-        if(!user){
-            throw new Error("User not found")
+        if (!user) {
+            throw new PublicUserNotFoundError();
         }
+
+        // Only links the user has switched on, in their chosen order (the repository sorts by order).
+        const links = await this.linkRepository.findLinksByUserId(user.id);
 
         return {
             firstName: user.firstName,
@@ -24,7 +39,9 @@ export class GetPublicUser {
             avatar: user.avatar,
             country: user.country,
             state: user.state,
-            dateOfBirth: user.dateOfBirth,
-        }
+            links: links
+                .filter((link) => link.isActive)
+                .map((link) => ({ id: link.id, title: link.title, url: link.url })),
+        };
     }
-} 
+}

@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import { getpublicUser } from '../../../compositions/user/userComposition.js';
+import { PublicUserNotFoundError } from '../../../application/user/useCases/getPublicUser.js';
 
 interface GetPublicUserParams {
     username: string;
@@ -21,6 +22,12 @@ const getPublicUserController = async (req: Request<GetPublicUserParams>, res: R
         res.json(profile)
     }
     catch (err: unknown) {
+        if (err instanceof PublicUserNotFoundError) {
+            res.status(404).json({
+                message: err.message
+            })
+            return;
+        }
         if (err instanceof Error) {
             res.status(400).json({
                 message: err.message

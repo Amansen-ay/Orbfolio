@@ -1,5 +1,23 @@
 @import "tailwindcss";
 
+/* Tailwind v4 no longer gives buttons a pointer cursor. Restore it app-wide for anything clickable. */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="menuitem"],
+  [role="option"]:not([aria-disabled="true"]),
+  label[for],
+  select:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+}
+
 @keyframes floatSlow {
   0% {
     transform: translateY(0px) translateX(0px);
@@ -114,4 +132,48 @@
 
 html {
   scroll-behavior: smooth;
+}
+
+/* ---------- App shell transitions ---------- */
+
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes sidebarLabelIn {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* New page content fades and lifts in. "backwards" (not "both") drops the transform once it ends,
+   so position:fixed children like modals still position against the window. */
+.page-enter {
+  animation: pageEnter 0.35s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+/* Sidebar labels ease in when the sidebar expands (after the width animation starts) */
+.sidebar-label-in {
+  animation: sidebarLabelIn 0.3s ease-out 0.1s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter,
+  .sidebar-label-in {
+    animation: none;
+  }
 }

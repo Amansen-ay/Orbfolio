@@ -16,6 +16,8 @@ import { ProtectedRoute } from "@/features/auth/ui/ProtectedRoute";
 import { DashboardPage } from "@/pages/dashboard/DashboardPage";
 import {MyLinksPage} from '@/pages/myLinksPage/MyLinksPage';
 import {AppearancePage} from '@/pages/appearance/AppearancePage';
+import { AppLayout } from '@/app/layouts/AppLayout';
+import { PublicProfilePage } from '@/pages/PublicProfile/PublicProfilePage';
 
 
 export const router = createBrowserRouter([
@@ -104,25 +106,26 @@ export const router = createBrowserRouter([
         ),
     },
     {
+        // Public profile, no login: orbfolio.app/ananya. Fixed paths like /login always win over this.
+        path: "/:username",
+        element: <PublicProfilePage />,
+    },
+    {
         path: "*",
         element: <PageNotFound />,
     },
     {
-        path:"/dashboard",
-        element:(
-            <DashboardPage/>
-        )
+        // Signed-in app pages share one layout (sidebar + top bar) via <Outlet />.
+        // Logged-out visitors are sent to /login instead of seeing an empty dashboard.
+        element: (
+            <ProtectedRoute>
+                <AppLayout />
+            </ProtectedRoute>
+        ),
+        children: [
+            { path: "/dashboard", element: <DashboardPage /> },
+            { path: "/mylinks", element: <MyLinksPage /> },
+            { path: "/appearance", element: <AppearancePage /> },
+        ],
     },
-    {
-        path:"/mylinks",
-        element:(
-            <MyLinksPage/>
-        )
-    },
-    {
-        path:"/appearance",
-        element:(
-            <AppearancePage/>
-        )
-    }
 ]);
