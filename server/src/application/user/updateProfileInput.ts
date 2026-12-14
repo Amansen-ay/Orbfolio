@@ -7,4 +7,5 @@ export interface UpdateProfileInput {
     country?: string;
     state?: string;
     dateOfBirth?: Date;
+    isPublic?: boolean;
 }

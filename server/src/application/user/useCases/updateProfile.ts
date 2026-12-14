@@ -67,6 +67,12 @@ export class UpdateProfile {
         if (input.dateOfBirth !== undefined) {
             user.dateOfBirth = input.dateOfBirth
         }
+        if (input.isPublic !== undefined) {
+            if (typeof input.isPublic !== "boolean") {
+                throw new AppError("isPublic must be true or false.", 400);
+            }
+            user.isPublic = input.isPublic;
+        }
         const now = new Date()
         user.updatedAt = now;
 
@@ -84,6 +90,7 @@ export class UpdateProfile {
             country: updatedUser.country,
             state: updatedUser.state,
             dateOfBirth: updatedUser.dateOfBirth,
+            isPublic: updatedUser.isPublic !== false,
             createdAt: updatedUser.createdAt,
             updatedAt: updatedUser.updatedAt
         }

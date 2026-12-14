@@ -1,6 +1,7 @@
 import { Link2 } from "lucide-react";
 import { LinkItem } from './LinkItem';
 import { getLinkVisual } from './linkVisual';
+import { SortableItem, SortableList } from "@/shared/ui/SortableList";
 
 type ServerLink = {
   id: string;
@@ -18,9 +19,11 @@ type LinkItemsCardProps = {
   onDelete: (link: ServerLink) => void;
   togglingId?: string;
   deletingId?: string;
+  /** Called when a row is dragged onto another row. */
+  onMove: (activeId: string, overId: string) => void;
 };
 
-export function LinkItemsCard({ links, hasAnyLinks, isLoading, onToggle, onEdit, onDelete, togglingId, deletingId }: LinkItemsCardProps) {
+export function LinkItemsCard({ links, hasAnyLinks, isLoading, onToggle, onEdit, onDelete, togglingId, deletingId, onMove }: LinkItemsCardProps) {
   if (isLoading) {
     return (
       <p className="py-10 text-center text-sm text-zinc-500">
@@ -65,29 +68,34 @@ export function LinkItemsCard({ links, hasAnyLinks, isLoading, onToggle, onEdit,
 
   return (
     <main>
-      <div>
+      <SortableList ids={links.map((link) => link.id)} onMove={onMove}>
         {links.map((link) => {
           const { icon, background } = getLinkVisual(link.url);
 
           return (
-            <LinkItem
-              key={link.id}
-              id={link.id}
-              title={link.title}
-              url={link.url}
-              clicks={0}
-              enabled={link.isActive}
-              icon={icon}
-              background={background}
-              onToggle={() => onToggle(link)}
-              onEdit={() => onEdit(link)}
-              onDelete={() => onDelete(link)}
-              isToggling={togglingId === link.id}
-              isDeleting={deletingId === link.id}
-            />
+            <SortableItem key={link.id} id={link.id}>
+              {({ handleProps, isDragging }) => (
+                <LinkItem
+                  id={link.id}
+                  title={link.title}
+                  url={link.url}
+                  clicks={0}
+                  enabled={link.isActive}
+                  icon={icon}
+                  background={background}
+                  onToggle={() => onToggle(link)}
+                  onEdit={() => onEdit(link)}
+                  onDelete={() => onDelete(link)}
+                  isToggling={togglingId === link.id}
+                  isDeleting={deletingId === link.id}
+                  dragHandleProps={handleProps}
+                  isDragging={isDragging}
+                />
+              )}
+            </SortableItem>
           );
         })}
-      </div>
+      </SortableList>
     </main>
   )
 }

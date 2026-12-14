@@ -11,6 +11,8 @@ export interface User{
     country?:string,
     state?:string,
     dateOfBirth?:Date,
+    /** Public page visible to everyone. Missing (older accounts) means public. */
+    isPublic?:boolean,
     createdAt: Date,
     updatedAt:Date
 }

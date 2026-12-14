@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 import axios from "axios";
-import { ArrowRight, Link2, MapPin, RotateCw, UserRoundX } from "lucide-react";
+import { ArrowRight, Link2, Lock, MapPin, RotateCw, UserRoundX } from "lucide-react";
 import { usePublicProfile } from "@/shared/hooks/usePublicProfile";
 import { isReservedUsername, publicProfileUrl } from "@/shared/config/site";
 import { PageNotFound } from "@/pages/NotFound/NotFoundPage";
@@ -13,7 +13,9 @@ import { OrbitCover } from "./ui/OrbitCover";
 
 /** Public "orbit" page at /:username. No login needed: this is the page people share. */
 export function PublicProfilePage() {
-  const { username = "" } = useParams();
+  const { username: rawUsername = "" } = useParams();
+  // Usernames are stored lowercase, so /Ananya and /ananya open the same page.
+  const username = rawUsername.toLowerCase();
 
   // App paths like /settings aren't usernames: show the normal 404 instead of a profile lookup.
   if (isReservedUsername(username)) return <PageNotFound />;
@@ -25,6 +27,7 @@ function PublicProfileView({ username }: { username: string }) {
   const { data: profile, isLoading, error, refetch, isFetching } = usePublicProfile(username);
 
   const isNotFound = axios.isAxiosError(error) && error.response?.status === 404;
+  const isPrivate = axios.isAxiosError(error) && error.response?.status === 403;
   const name = profile ? displayName(profile) : "";
 
   // Browser tab title, e.g. "Ananya Bhargav (@ananya) | Orbfolio".
@@ -32,10 +35,11 @@ function PublicProfileView({ username }: { username: string }) {
     const previous = document.title;
     if (profile) document.title = `${name} (@${profile.username ?? username}) | Orbfolio`;
     else if (isNotFound) document.title = "Profile not found | Orbfolio";
+    else if (isPrivate) document.title = "Private profile | Orbfolio";
     return () => {
       document.title = previous;
     };
-  }, [profile, name, username, isNotFound]);
+  }, [profile, name, username, isNotFound, isPrivate]);
 
   return (
     // Later: pick the theme from the user's saved template / appearance settings.
@@ -58,6 +62,8 @@ function PublicProfileView({ username }: { username: string }) {
             <ProfileSkeleton />
           ) : profile ? (
             <ProfileContent profile={profile} name={name} />
+          ) : isPrivate ? (
+            <PrivateProfile username={username} />
           ) : isNotFound ? (
             <NotFound username={username} />
           ) : (
@@ -195,6 +201,26 @@ function ProfileSkeleton() {
           </div>
         ))}
       </div>
+    </div>
+  );
+}
+
+function PrivateProfile({ username }: { username: string }) {
+  return (
+    <div className="fade-up mt-24 flex flex-col items-center rounded-[32px] border border-(--pp-border) bg-(--pp-surface) px-8 py-12 text-center shadow-[0_30px_80px_rgba(15,23,42,0.08)] sm:mt-32">
+      <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-(--pp-accent-soft) text-(--pp-accent)">
+        <Lock size={28} />
+      </span>
+      <h1 className="mt-5 text-2xl font-black text-(--pp-heading)">This profile is private</h1>
+      <p className="mt-2 max-w-sm text-(--pp-text)">
+        <span className="font-semibold text-(--pp-heading)">@{username}</span> has hidden their page for now. Check back later!
+      </p>
+      <Link
+        to="/"
+        className="mt-7 rounded-xl border border-(--pp-border) px-5 py-3 font-semibold text-(--pp-heading) transition hover:bg-(--pp-accent-soft)"
+      >
+        Go home
+      </Link>
     </div>
   );
 }

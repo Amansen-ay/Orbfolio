@@ -1,6 +1,4 @@
 import {
-  Monitor,
-  Smartphone,
   MapPin,
   Palette,
   Globe,
@@ -29,21 +27,9 @@ export function LivePreviewCard() {
     <section className="rounded-lg border border-zinc-200 bg-white p-5 shadow-sm">
       {/* Header */}
 
-      <div className="flex items-center justify-between">
-        <h2 className="text-xl font-bold text-zinc-900">
-          Live Preview
-        </h2>
-
-        <div className="flex gap-2">
-          <button className="flex h-8 w-8 items-center justify-center rounded-lg border border-orange-300 bg-orange-50 text-orange-500">
-            <Monitor size={15} />
-          </button>
-
-          <button className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 text-zinc-500 hover:bg-zinc-100">
-            <Smartphone size={15} />
-          </button>
-        </div>
-      </div>
+      <h2 className="text-xl font-bold text-zinc-900">
+        Live Preview
+      </h2>
 
       {/* Phone */}
 

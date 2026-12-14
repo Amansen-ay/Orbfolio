@@ -10,6 +10,7 @@ export interface updateProfileOutput {
     country?: string,
     state?: string,
     dateOfBirth?: Date,
+    isPublic: boolean,
     createdAt: Date,
     updatedAt: Date
 }

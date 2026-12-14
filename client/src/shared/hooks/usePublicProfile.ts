@@ -7,8 +7,8 @@ export function usePublicProfile(username: string | undefined) {
     queryKey: ["public-profile", username],
     queryFn: () => getPublicProfile(username!),
     enabled: Boolean(username),
-    // A missing profile won't appear by retrying; other failures (network blips) get a couple of retries.
+    // Missing (404) or private (403) won't change by retrying; other failures (network blips) get a couple of retries.
     retry: (failureCount, error) =>
-      !(axios.isAxiosError(error) && error.response?.status === 404) && failureCount < 2,
+      !(axios.isAxiosError(error) && [403, 404].includes(error.response?.status ?? 0)) && failureCount < 2,
   });
 }

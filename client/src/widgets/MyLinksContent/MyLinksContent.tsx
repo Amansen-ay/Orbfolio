@@ -8,6 +8,8 @@ import { LinkFormModal } from '@/features/links/ui/LinkFormModal';
 import { useCurrentLinks } from '@/shared/hooks/useCurrentLinks';
 import { useUpdateLink } from '@/shared/hooks/useUpdateLink';
 import { useDeleteLink } from '@/shared/hooks/useDeleteLink';
+import { useReorderLinks } from '@/shared/hooks/useReorderLinks';
+import { moveWithin } from '@/shared/ui/SortableList';
 
 type ServerLink = {
     id: string;
@@ -20,6 +22,8 @@ export function MyLinksContent() {
     const { data, isLoading } = useCurrentLinks();
     const { mutate: updateLink, isPending: isUpdating, variables: updateVariables } = useUpdateLink();
     const { mutate: deleteLink, isPending: isDeleting, variables: deleteVariables } = useDeleteLink();
+
+    const { mutate: reorderLinks } = useReorderLinks<ServerLink>();
 
     const [search, setSearch] = useState("");
     const [filter, setFilter] = useState<LinkFilter>("All");
@@ -121,6 +125,9 @@ export function MyLinksContent() {
                         }}
                         togglingId={isUpdating ? updateVariables?.id : undefined}
                         deletingId={isDeleting ? deleteVariables : undefined}
+                        onMove={(activeId, overId) =>
+                            reorderLinks(moveWithin(links, pageLinks.map((link) => link.id), activeId, overId))
+                        }
                     />
                 </section>
                 {filteredLinks.length > 0 && (

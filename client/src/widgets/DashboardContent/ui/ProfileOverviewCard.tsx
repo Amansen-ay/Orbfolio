@@ -3,17 +3,20 @@ import {
   Copy,
   Check,
   ExternalLink,
-  MoreHorizontal,
+  Lock,
 } from "lucide-react";
 import { useState } from "react";
 import {useCurrentUser} from '@/shared/hooks/useCurrentUser';
 import { displayProfileUrl, publicProfileUrl } from '@/shared/config/site';
+import { VisibilityMenu } from './VisibilityMenu';
 
 export function ProfileOverviewCard() {
   const { data } = useCurrentUser();
   const [copied, setCopied] = useState(false);
 
   const username: string | undefined = data?.username;
+  // Older accounts have no setting yet: they count as public.
+  const isPublic: boolean = data?.isPublic !== false;
   const profileUrl = username ? publicProfileUrl(username) : undefined;
 
   async function copyLink() {
@@ -129,53 +132,30 @@ export function ProfileOverviewCard() {
             <ExternalLink size={17} />
           </a>
 
-          <button
-            className="
-              flex
-              h-10
-              w-10
-              items-center
-              justify-center
-              rounded-xl
-              border
-              border-zinc-200
-              transition
-              hover:bg-zinc-100
-            "
-          >
-            <MoreHorizontal size={18} />
-          </button>
+          <VisibilityMenu isPublic={isPublic} />
 
         </div>
 
       </div>
 
-      {/* Bottom */}
+      {/* Bottom: visibility status */}
 
       <div className="mt-3 flex items-center gap-3">
-
-        <div
-          className="
-            flex
-            items-center
-            gap-2
-            rounded-full
-            bg-green-100
-            px-3
-            py-1.5
-          "
-        >
-          <div className="h-2.5 w-2.5 rounded-full bg-green-500" />
-
-          <span className="text-sm font-medium text-green-700">
-            Live
-          </span>
-        </div>
+        {isPublic ? (
+          <div className="flex items-center gap-2 rounded-full bg-green-100 px-3 py-1.5">
+            <div className="h-2.5 w-2.5 rounded-full bg-green-500" />
+            <span className="text-sm font-medium text-green-700">Live</span>
+          </div>
+        ) : (
+          <div className="flex items-center gap-2 rounded-full bg-zinc-100 px-3 py-1.5">
+            <Lock size={13} className="text-zinc-500" />
+            <span className="text-sm font-medium text-zinc-600">Private</span>
+          </div>
+        )}
 
         <p className="text-sm text-zinc-500">
-          Your page is live and accessible.
+          {isPublic ? "Your page is live and accessible." : "Your page is hidden. Visitors see a private notice."}
         </p>
-
       </div>
 
     </section>

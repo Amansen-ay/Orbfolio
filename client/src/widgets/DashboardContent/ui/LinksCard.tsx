@@ -6,6 +6,9 @@ import { getLinkIcon } from "./linkIcon";
 import { useCurrentLinks } from '@/shared/hooks/useCurrentLinks';
 import { useUpdateLink } from '@/shared/hooks/useUpdateLink';
 import { useDeleteLink } from '@/shared/hooks/useDeleteLink';
+import { useReorderLinks } from '@/shared/hooks/useReorderLinks';
+import { SortableItem, SortableList, moveWithin } from '@/shared/ui/SortableList';
+import { Link } from 'react-router-dom';
 
 type ServerLink = {
   id: string;
@@ -18,6 +21,7 @@ export function LinksCard() {
   const { data, isLoading } = useCurrentLinks();
   const { mutate: updateLink, isPending: isUpdating, variables: updateVariables } = useUpdateLink();
   const { mutate: deleteLink, isPending: isDeleting, variables: deleteVariables } = useDeleteLink();
+  const { mutate: reorderLinks } = useReorderLinks<ServerLink>();
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [editingLink, setEditingLink] = useState<ServerLink | null>(null);
   const links: ServerLink[] = data ?? [];
@@ -74,7 +78,7 @@ export function LinksCard() {
 
       {/* Links */}
 
-      <div className="mt-6 flex flex-col gap-3">
+      <div className="mt-6">
 
         {isLoading ? (
           <p className="py-6 text-center text-sm text-zinc-500">
@@ -107,9 +111,17 @@ export function LinksCard() {
             </p>
           </div>
         ) : (
-          links.map((link) => (
+          <SortableList
+            ids={links.map((link) => link.id)}
+            onMove={(activeId, overId) =>
+              reorderLinks(moveWithin(links, links.map((link) => link.id), activeId, overId))
+            }
+            className="flex flex-col gap-3"
+          >
+          {links.map((link) => (
+            <SortableItem key={link.id} id={link.id}>
+            {({ handleProps, isDragging }) => (
             <LinkItem
-              key={link.id}
               link={{
                 id: link.id,
                 title: link.title,
@@ -126,8 +138,13 @@ export function LinksCard() {
               }}
               isToggling={isUpdating && updateVariables?.id === link.id}
               isDeleting={isDeleting && deleteVariables === link.id}
+              dragHandleProps={handleProps}
+              isDragging={isDragging}
             />
-          ))
+            )}
+            </SortableItem>
+          ))}
+          </SortableList>
         )}
 
       </div>
@@ -135,9 +152,11 @@ export function LinksCard() {
       {/* Footer */}
 
       {links.length > 0 && (
-        <button
+        <Link
+          to="/mylinks"
           className="
             mt-4
+            block
             w-full
             text-center
             font-semibold
@@ -147,7 +166,7 @@ export function LinksCard() {
           "
         >
           View All Links →
-        </button>
+        </Link>
       )}
 
       {isAddModalOpen && (

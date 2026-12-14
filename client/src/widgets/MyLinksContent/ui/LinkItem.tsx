@@ -2,10 +2,10 @@ import {
   GripVertical,
   Pencil,
   Trash2,
-  MoreHorizontal,
   BarChart3,
 } from "lucide-react";
 import type { ReactNode } from "react";
+import type { DragHandleProps } from "@/shared/ui/SortableList";
 
 
 type LinkItemProps = {
@@ -21,12 +21,14 @@ type LinkItemProps = {
   onDelete: () => void,
   isToggling?: boolean,
   isDeleting?: boolean,
+  dragHandleProps?: DragHandleProps,
+  isDragging?: boolean,
 }
 
-export function LinkItem({ title, url, clicks, enabled, icon, background, onToggle, onEdit, onDelete, isToggling, isDeleting }: LinkItemProps) {
+export function LinkItem({ title, url, clicks, enabled, icon, background, onToggle, onEdit, onDelete, isToggling, isDeleting, dragHandleProps, isDragging }: LinkItemProps) {
   return (
     <div
-      className="
+      className={`
         mt-3
         mb-3
         flex
@@ -43,7 +45,8 @@ export function LinkItem({ title, url, clicks, enabled, icon, background, onTogg
         duration-200
         hover:border-orange-200
         hover:shadow-md
-      "
+        ${isDragging ? "border-orange-300 shadow-lg ring-2 ring-orange-100" : ""}
+      `}
     >
       {/* Left */}
 
@@ -51,7 +54,14 @@ export function LinkItem({ title, url, clicks, enabled, icon, background, onTogg
 
         {/* Drag */}
 
-        <button className="text-zinc-400 hover:text-zinc-700">
+        <button
+          type="button"
+          aria-label={`Drag to reorder ${title}`}
+          {...dragHandleProps}
+          className={`touch-none rounded-md p-1 text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-700 ${
+            isDragging ? "cursor-grabbing" : "cursor-grab"
+          }`}
+        >
           <GripVertical size={20} />
         </button>
 
@@ -198,21 +208,6 @@ export function LinkItem({ title, url, clicks, enabled, icon, background, onTogg
             "
           >
             <Trash2 size={18} />
-          </button>
-
-          <button
-            type="button"
-            className="
-              rounded-xl
-              border
-              border-zinc-200
-              p-3
-              transition
-              hover:border-orange-200
-              hover:bg-orange-50
-            "
-          >
-            <MoreHorizontal size={18} />
           </button>
 
         </div>

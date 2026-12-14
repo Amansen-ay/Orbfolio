@@ -42,3 +42,13 @@ export async function deleteLink(id: string) {
         },
     });
 }
+
+/** Saves a new order for the user's links. `order` starts at 1. */
+export async function reorderLinks(links: { id: string; order: number }[]) {
+    const token = localStorage.getItem("token");
+    await api.patch("/links", { links }, {
+        headers: {
+            Authorization: `Bearer ${token}`,
+        },
+    });
+}

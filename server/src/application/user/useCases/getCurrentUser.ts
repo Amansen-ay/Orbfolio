@@ -1,7 +1,7 @@
 import { UserRepository } from '../ports/userRepository.js';
 import { updateProfileOutput } from '../updateProfileOutput.js';
 
-type getCurrentUserOutput = Pick<updateProfileOutput, "avatar" | "bio" | "country" | "dateOfBirth" | "displayName" | "email" | "firstName" | "lastName" | "state" | "username">
+type getCurrentUserOutput = Pick<updateProfileOutput, "avatar" | "bio" | "country" | "dateOfBirth" | "displayName" | "email" | "firstName" | "lastName" | "state" | "username" | "isPublic">
 
 export class GetCurrentUser {
     private userRepository: UserRepository;
@@ -25,7 +25,8 @@ export class GetCurrentUser {
             avatar: user.avatar,
             country: user.country,
             state: user.state,
-            dateOfBirth: user.dateOfBirth
+            dateOfBirth: user.dateOfBirth,
+            isPublic: user.isPublic !== false
         }
     }
 }

@@ -3,6 +3,7 @@ import {
   Pencil,
   Trash2,
 } from "lucide-react";
+import type { DragHandleProps } from "@/shared/ui/SortableList";
 
 type LinkItemProps = {
   link: {
@@ -17,12 +18,14 @@ type LinkItemProps = {
   onDelete: () => void;
   isToggling?: boolean;
   isDeleting?: boolean;
+  dragHandleProps?: DragHandleProps;
+  isDragging?: boolean;
 };
 
-export function LinkItem({ link, onToggle, onEdit, onDelete, isToggling, isDeleting }: LinkItemProps) {
+export function LinkItem({ link, onToggle, onEdit, onDelete, isToggling, isDeleting, dragHandleProps, isDragging }: LinkItemProps) {
   return (
     <div
-      className="
+      className={`
         flex
         items-center
         justify-between
@@ -36,8 +39,8 @@ export function LinkItem({ link, onToggle, onEdit, onDelete, isToggling, isDelet
         duration-200
         hover:border-orange-200
         hover:shadow-sm
-
-      "
+        ${isDragging ? "border-orange-300 shadow-lg ring-2 ring-orange-100" : ""}
+      `}
     >
       {/* Left */}
 
@@ -46,12 +49,12 @@ export function LinkItem({ link, onToggle, onEdit, onDelete, isToggling, isDelet
         {/* Drag */}
 
         <button
-          className="
-            text-zinc-400
-            transition
-            hover:text-orange-500
-            cursor-grab
-          "
+          type="button"
+          aria-label={`Drag to reorder ${link.title}`}
+          {...dragHandleProps}
+          className={`touch-none rounded-md p-0.5 text-zinc-400 transition hover:text-orange-500 ${
+            isDragging ? "cursor-grabbing" : "cursor-grab"
+          }`}
         >
           <GripVertical size={18} />
         </button>

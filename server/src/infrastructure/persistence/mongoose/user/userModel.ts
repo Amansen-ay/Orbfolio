@@ -13,6 +13,7 @@ interface UserDocument {
     country?:string,
     state?:string,
     dateOfBirth?:Date,
+    isPublic?:boolean,
     createdAt: Date,
     updatedAt: Date,
 }
@@ -74,6 +75,10 @@ export const userSchema = new mongoose.Schema<UserDocument>(
         },
         dateOfBirth:{
             type:Date
+        },
+        isPublic:{
+            type:Boolean,
+            default:true
         }
     },
     {

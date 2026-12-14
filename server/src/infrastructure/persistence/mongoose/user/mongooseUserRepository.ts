@@ -19,6 +19,7 @@ export default class MongooseUserRepository implements UserRepository {
                 country: existingUser.country,
                 state: existingUser.state,
                 dateOfBirth: existingUser.dateOfBirth,
+                isPublic: existingUser.isPublic,
                 createdAt: existingUser.createdAt,
                 updatedAt: existingUser.updatedAt
             }
@@ -41,6 +42,7 @@ export default class MongooseUserRepository implements UserRepository {
             country: savedUser.country,
             state: savedUser.state,
             dateOfBirth: savedUser.dateOfBirth,
+            isPublic: savedUser.isPublic,
             createdAt: savedUser.createdAt,
             updatedAt: savedUser.updatedAt
         }
@@ -65,6 +67,7 @@ export default class MongooseUserRepository implements UserRepository {
             country: user.country,
             state: user.state,
             dateOfBirth: user.dateOfBirth,
+            isPublic: user.isPublic,
             createdAt: user.createdAt,
             updatedAt: user.updatedAt,
         };
@@ -88,6 +91,7 @@ export default class MongooseUserRepository implements UserRepository {
             country: updatedUser.country,
             state: updatedUser.state,
             dateOfBirth: updatedUser.dateOfBirth,
+            isPublic: updatedUser.isPublic,
             createdAt: updatedUser.createdAt,
             updatedAt: updatedUser.updatedAt,
         };
@@ -113,6 +117,7 @@ export default class MongooseUserRepository implements UserRepository {
             country: user.country,
             state: user.state,
             dateOfBirth: user.dateOfBirth,
+            isPublic: user.isPublic,
             createdAt: user.createdAt,
             updatedAt: user.updatedAt,
         }
