@@ -1,66 +1,65 @@
 import { useState } from "react";
-import { Monitor, Smartphone } from "lucide-react";
-import { TemplateSection } from "./ui/TemplateSection";
-import { ColorCustomizerSection } from "./ui/ColorCustomizerSection";
-import { TemplatePreviewPhone, type AppearanceColors, type TemplateVariant } from "./ui/TemplatePreviewPhone";
+import { useSearchParams } from "react-router-dom";
+import { TemplateStage } from "./ui/TemplateStage";
+import { CustomizeView } from "./ui/CustomizeView";
+import type { AppearanceColors, TemplateVariant } from "./ui/TemplatePreviewPhone";
+import { DEFAULT_COLORS } from "./model/templates";
+import { usePreviewProfile } from "./model/usePreviewProfile";
 
-const DEFAULT_COLORS: AppearanceColors = {
-  background: "#ffffff",
-  accent: "#f97316",
-  username: "#f97316",
-  text: "#71717a",
-};
-
+/**
+ * Two views in one page: the template gallery, and the customize editor (?view=customize).
+ * The view lives in the URL so the browser back button returns to the gallery, and the page
+ * stays mounted while switching, so edits are kept.
+ */
 export function AppearanceContent() {
-  const [template, setTemplate] = useState<TemplateVariant>("default");
-  const [colors, setColors] = useState<AppearanceColors>(DEFAULT_COLORS);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const isCustomizing = searchParams.get("view") === "customize";
 
-  function handleColorChange(key: keyof AppearanceColors, value: string) {
-    setColors((prev) => ({ ...prev, [key]: value }));
+  const [applied, setApplied] = useState<TemplateVariant>("default");
+  const [previewing, setPreviewing] = useState<TemplateVariant>("default");
+  const [colors, setColors] = useState<AppearanceColors>(DEFAULT_COLORS);
+  const profile = usePreviewProfile();
+
+  const isCustomized = (Object.keys(DEFAULT_COLORS) as (keyof AppearanceColors)[]).some(
+    (key) => colors[key].toLowerCase() !== DEFAULT_COLORS[key]
+  );
+
+  function openCustomize(template: TemplateVariant) {
+    setApplied(template);
+    setPreviewing(template);
+    setSearchParams({ view: "customize" });
+  }
+
+  function closeCustomize() {
+    setSearchParams({});
   }
 
   return (
-    <main className="flex w-full flex-row">
-
-      {/* Left section */}
-
-      <section className="flex w-[65%] flex-col gap-5 p-5">
-        <div>
-          <h1 className="text-2xl font-bold text-zinc-900">Appearance</h1>
-          <p className="mt-1 text-sm text-zinc-500">
-            Choose a template and colors for your public page.
-          </p>
-        </div>
-
-        <TemplateSection selected={template} onSelect={setTemplate} colors={colors} />
-        <ColorCustomizerSection colors={colors} onChange={handleColorChange} />
-      </section>
-
-      {/* Right section */}
-
-      <section className="w-[35%] p-5">
-        <div className="rounded-lg border border-zinc-200 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xl font-bold text-zinc-900">
-              Live Preview
-            </h2>
-
-            <div className="flex gap-2">
-              <button className="flex h-8 w-8 items-center justify-center rounded-lg border border-orange-300 bg-orange-50 text-orange-500">
-                <Monitor size={15} />
-              </button>
-
-              <button className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 text-zinc-500 hover:bg-zinc-100">
-                <Smartphone size={15} />
-              </button>
-            </div>
-          </div>
-
-          <div className="mt-5 flex justify-center">
-            <TemplatePreviewPhone template={template} colors={colors} size="lg" />
-          </div>
-        </div>
-      </section>
+    // Fills the space under the top bar (h-16) so everything is in view without scrolling.
+    <main className="w-full p-5 lg:h-[calc(100dvh-4rem)]">
+      <div key={isCustomizing ? "customize" : "gallery"} className="fade-up h-full">
+        {isCustomizing ? (
+          <CustomizeView
+            template={applied}
+            colors={colors}
+            profile={profile}
+            onChange={(key, value) => setColors((prev) => ({ ...prev, [key]: value }))}
+            onReset={() => setColors(DEFAULT_COLORS)}
+            canReset={isCustomized}
+            onBack={closeCustomize}
+          />
+        ) : (
+          <TemplateStage
+            previewing={previewing}
+            applied={applied}
+            colors={colors}
+            profile={profile}
+            onPreview={setPreviewing}
+            onApply={setApplied}
+            onCustomize={openCustomize}
+          />
+        )}
+      </div>
     </main>
   );
 }

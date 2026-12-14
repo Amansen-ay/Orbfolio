@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 const HEX_PATTERN = /^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/;
 
@@ -23,9 +23,13 @@ type ColorFieldProps = {
 export function ColorField({ label, description, value, onChange }: ColorFieldProps) {
   const [text, setText] = useState(value);
 
-  useEffect(() => {
+  const [syncedValue, setSyncedValue] = useState(value);
+
+  // When the color changes from outside (a swatch, the picker, Reset), show it in the text box.
+  if (value !== syncedValue) {
+    setSyncedValue(value);
     setText(value);
-  }, [value]);
+  }
 
   function commitText(next: string) {
     setText(next);
