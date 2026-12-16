@@ -4,6 +4,7 @@ import type { User } from '../../../domain/user/user.js';
 import { MAX_DISPLAY_NAME_LENGTH, MAX_BIO_LENGTH, MIN_USERNAME_LENGTH, MAX_USERNAME_LENGTH } from '../../../domain/user/userConstants.js';
 import { updateProfileOutput } from '../updateProfileOutput.js';
 import {AppError} from '../../errors/AppError.js';
+import { parseAppearance } from '../../../domain/user/appearance.js';
 
 
 export class UpdateProfile {
@@ -73,6 +74,13 @@ export class UpdateProfile {
             }
             user.isPublic = input.isPublic;
         }
+        if (input.appearance !== undefined) {
+            const result = parseAppearance(input.appearance);
+            if ("error" in result) {
+                throw new AppError(result.error, 400);
+            }
+            user.appearance = result.appearance;
+        }
         const now = new Date()
         user.updatedAt = now;
 
@@ -91,6 +99,7 @@ export class UpdateProfile {
             state: updatedUser.state,
             dateOfBirth: updatedUser.dateOfBirth,
             isPublic: updatedUser.isPublic !== false,
+            appearance: updatedUser.appearance,
             createdAt: updatedUser.createdAt,
             updatedAt: updatedUser.updatedAt
         }

@@ -51,6 +51,7 @@ export class GetPublicUser {
             avatar: user.avatar,
             country: user.country,
             state: user.state,
+            appearance: user.appearance,
             links: links
                 .filter((link) => link.isActive)
                 .map((link) => ({ id: link.id, title: link.title, url: link.url })),

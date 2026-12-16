@@ -1,3 +1,5 @@
+import type { UserAppearance } from "../../domain/user/appearance.js";
+
 export interface PublicLink {
     id: string;
     title: string;
@@ -17,5 +19,6 @@ export interface PublicUser {
     avatar?: string;
     country?: string;
     state?: string;
+    appearance?: UserAppearance;
     links: PublicLink[];
 }

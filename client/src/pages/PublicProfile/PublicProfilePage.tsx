@@ -7,9 +7,19 @@ import { isReservedUsername, publicProfileUrl } from "@/shared/config/site";
 import { PageNotFound } from "@/pages/NotFound/NotFoundPage";
 import type { PublicProfile } from "@/shared/api/publicProfile";
 import { ProfileLinkList } from "./ui/ProfileLinkList";
-import { DEFAULT_PROFILE_THEME, profileThemeStyle } from "./theme";
+import { profileThemeStyle, themeForProfile } from "./theme";
 import { ShareButton } from "./ui/ShareButton";
 import { OrbitCover } from "./ui/OrbitCover";
+import { ProfileAvatar } from "./ui/ProfileAvatar";
+import { SplitProfileLayout } from "./ui/SplitProfileLayout";
+import { SpecialProfileLayout } from "./ui/SpecialProfileLayout";
+import { BentoProfileLayout } from "./ui/BentoProfileLayout";
+import { EditorialProfileLayout } from "./ui/EditorialProfileLayout";
+import { CenteredProfileLayout } from "./ui/CenteredProfileLayout";
+import { PhotoProfileLayout } from "./ui/PhotoProfileLayout";
+import { isPhotoVariant } from "@/shared/config/photoTemplates";
+import { useMediaQuery } from "@/shared/hooks/useMediaQuery";
+import { optionStyleVars } from "@/shared/config/appearanceOptions";
 
 /** Public "orbit" page at /:username. No login needed: this is the page people share. */
 export function PublicProfilePage() {
@@ -24,11 +34,20 @@ export function PublicProfilePage() {
 }
 
 function PublicProfileView({ username }: { username: string }) {
-  const { data: profile, isLoading, error, refetch, isFetching } = usePublicProfile(username);
+  const { data: loadedProfile, isLoading, error, refetch, isFetching } = usePublicProfile(username);
+  // What the owner chose to hide in Customize > Content is left out before any layout sees it.
+  const profile = loadedProfile && withHiddenFieldsRemoved(loadedProfile);
+  const pageStyle = { ...profileThemeStyle(themeForProfile(profile)), ...optionStyleVars(profile?.appearance?.options) };
 
   const isNotFound = axios.isAxiosError(error) && error.response?.status === 404;
   const isPrivate = axios.isAxiosError(error) && error.response?.status === 403;
   const name = profile ? displayName(profile) : "";
+  // Computers get the owner's desktop template; phones and tablets get the phone layout.
+  const isDesktop = useMediaQuery("(min-width: 1024px)");
+  // "default" (phones) and "classic" (computers) are the built-in layout below.
+  const template = isDesktop
+    ? (profile?.appearance?.desktopTemplate ?? "classic")
+    : (profile?.appearance?.template ?? "default");
 
   // Browser tab title, e.g. "Ananya Bhargav (@ananya) | Orbfolio".
   useEffect(() => {
@@ -41,9 +60,29 @@ function PublicProfileView({ username }: { username: string }) {
     };
   }, [profile, name, username, isNotFound, isPrivate]);
 
+  const templateLayout =
+    !profile ? null
+    : template === "split" ? <SplitProfileLayout profile={profile} name={name} />
+    : template === "special" ? <SpecialProfileLayout profile={profile} name={name} />
+    : template === "bento" ? <BentoProfileLayout profile={profile} name={name} desktop={isDesktop} />
+    : template === "editorial" ? <EditorialProfileLayout profile={profile} name={name} desktop={isDesktop} />
+    : template === "soft" || template === "gradient" || template === "glass" || template === "dusk" ? (
+        <CenteredProfileLayout profile={profile} name={name} variant={template} desktop={isDesktop} />
+      )
+    : isPhotoVariant(template) ? <PhotoProfileLayout profile={profile} name={name} variant={template} desktop={isDesktop} />
+    : null;
+
+  if (templateLayout) {
+    return (
+      <div className="min-h-dvh bg-(--pp-bg)" style={pageStyle}>
+        {templateLayout}
+      </div>
+    );
+  }
+
   return (
-    // Later: pick the theme from the user's saved template / appearance settings.
-    <div className="relative min-h-dvh overflow-x-hidden bg-(--pp-bg)" style={profileThemeStyle(DEFAULT_PROFILE_THEME)}>
+    // The owner's saved Appearance colors, or the default look while loading and for older accounts.
+    <div className="relative min-h-dvh overflow-x-hidden bg-(--pp-bg)" style={pageStyle}>
       {/* Cover */}
       <OrbitCover />
 
@@ -89,16 +128,19 @@ function PublicProfileView({ username }: { username: string }) {
   );
 }
 
-function displayName(profile: PublicProfile) {
-  return profile.displayName?.trim() || [profile.firstName, profile.lastName].filter(Boolean).join(" ");
+function withHiddenFieldsRemoved(profile: PublicProfile): PublicProfile {
+  const options = profile.appearance?.options;
+  if (!options) return profile;
+  return {
+    ...profile,
+    bio: options.showBio === false ? undefined : profile.bio,
+    state: options.showLocation === false ? undefined : profile.state,
+    country: options.showLocation === false ? undefined : profile.country,
+  };
 }
 
-function initialsOf(name: string) {
-  return name
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("");
+function displayName(profile: PublicProfile) {
+  return profile.displayName?.trim() || [profile.firstName, profile.lastName].filter(Boolean).join(" ");
 }
 
 /* ---------- States ---------- */
@@ -110,12 +152,8 @@ function ProfileContent({ profile, name }: { profile: PublicProfile; name: strin
   return (
     <div className="flex flex-col items-center pt-16 text-center sm:pt-24">
       {/* Avatar: gradient ring + a gap in the page color, so the photo reads clearly against the dark cover */}
-      <div className="fade-up rounded-full bg-gradient-to-br from-yellow-300 via-orange-500 to-rose-500 p-[3px] shadow-[0_20px_50px_rgba(249,115,22,0.35)]">
-        <div className="rounded-full bg-(--pp-bg) p-1.5">
-          <div className="flex h-32 w-32 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-orange-400 to-rose-500 text-4xl font-black text-white">
-            {profile.avatar ? <img src={profile.avatar} alt={name} className="h-full w-full object-cover" /> : initialsOf(name)}
-          </div>
-        </div>
+      <div className="fade-up">
+        <ProfileAvatar src={profile.avatar} name={name} />
       </div>
 
       {/* Identity */}

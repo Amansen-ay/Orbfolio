@@ -1,6 +1,23 @@
 import type { UserRepository } from '../../../../application/user/ports/userRepository.js';
 import type { User } from "../../../../domain/user/user.js";
 import { UserModel } from './userModel.js';
+import { parseAppearanceOptions, type UserAppearance } from '../../../../domain/user/appearance.js';
+
+/** Copies a stored appearance into a plain object (Mongoose subdocuments carry extra internals). */
+function toAppearance(value: UserAppearance | null | undefined): UserAppearance | undefined {
+    if (!value?.template || !value.colors) return undefined;
+    const { background, accent, username, text } = value.colors;
+    const parsed = parseAppearanceOptions(value.options);
+    const options = "options" in parsed ? parsed.options : {};
+    return {
+        template: value.template,
+        ...(value.desktopTemplate && { desktopTemplate: value.desktopTemplate }),
+        ...(value.banner && { banner: value.banner }),
+        colors: { background, accent, username, text },
+        ...(Object.keys(options).length > 0 && { options }),
+    };
+}
+
 
 export default class MongooseUserRepository implements UserRepository {
     async findByEmail(email: string): Promise<User | null> {
@@ -20,6 +37,7 @@ export default class MongooseUserRepository implements UserRepository {
                 state: existingUser.state,
                 dateOfBirth: existingUser.dateOfBirth,
                 isPublic: existingUser.isPublic,
+                appearance: toAppearance(existingUser.appearance),
                 createdAt: existingUser.createdAt,
                 updatedAt: existingUser.updatedAt
             }
@@ -43,6 +61,7 @@ export default class MongooseUserRepository implements UserRepository {
             state: savedUser.state,
             dateOfBirth: savedUser.dateOfBirth,
             isPublic: savedUser.isPublic,
+            appearance: toAppearance(savedUser.appearance),
             createdAt: savedUser.createdAt,
             updatedAt: savedUser.updatedAt
         }
@@ -68,6 +87,7 @@ export default class MongooseUserRepository implements UserRepository {
             state: user.state,
             dateOfBirth: user.dateOfBirth,
             isPublic: user.isPublic,
+            appearance: toAppearance(user.appearance),
             createdAt: user.createdAt,
             updatedAt: user.updatedAt,
         };
@@ -92,6 +112,7 @@ export default class MongooseUserRepository implements UserRepository {
             state: updatedUser.state,
             dateOfBirth: updatedUser.dateOfBirth,
             isPublic: updatedUser.isPublic,
+            appearance: toAppearance(updatedUser.appearance),
             createdAt: updatedUser.createdAt,
             updatedAt: updatedUser.updatedAt,
         };
@@ -118,6 +139,7 @@ export default class MongooseUserRepository implements UserRepository {
             state: user.state,
             dateOfBirth: user.dateOfBirth,
             isPublic: user.isPublic,
+            appearance: toAppearance(user.appearance),
             createdAt: user.createdAt,
             updatedAt: user.updatedAt,
         }

@@ -16,6 +16,7 @@ import { ProtectedRoute } from "@/features/auth/ui/ProtectedRoute";
 import { DashboardPage } from "@/pages/dashboard/DashboardPage";
 import {MyLinksPage} from '@/pages/myLinksPage/MyLinksPage';
 import {AppearancePage} from '@/pages/appearance/AppearancePage';
+import {TemplatesPage} from '@/pages/templates/TemplatesPage';
 import { AppLayout } from '@/app/layouts/AppLayout';
 import { PublicProfilePage } from '@/pages/PublicProfile/PublicProfilePage';
 
@@ -125,6 +126,7 @@ export const router = createBrowserRouter([
         children: [
             { path: "/dashboard", element: <DashboardPage /> },
             { path: "/mylinks", element: <MyLinksPage /> },
+            { path: "/templates", element: <TemplatesPage /> },
             { path: "/appearance", element: <AppearancePage /> },
         ],
     },

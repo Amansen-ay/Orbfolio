@@ -1,4 +1,4 @@
-import { BarChart3, LayoutDashboard, Link2, Palette, Settings, User, type LucideIcon } from "lucide-react";
+import { BarChart3, LayoutDashboard, LayoutTemplate, Link2, Palette, Settings, User, type LucideIcon } from "lucide-react";
 
 export type AppNavItem = {
   label: string;
@@ -12,7 +12,8 @@ export type AppNavItem = {
 export const APP_NAVIGATION: AppNavItem[] = [
   { label: "Dashboard", icon: LayoutDashboard, url: "/dashboard", subtitle: "Manage your links and profile." },
   { label: "My Links", icon: Link2, url: "/mylinks", subtitle: "Add, edit and organize your links." },
-  { label: "Appearance", icon: Palette, url: "/appearance", subtitle: "Choose a template and colors for your page." },
+  { label: "Templates", icon: LayoutTemplate, url: "/templates", subtitle: "Pick the layout for your page on phones and computers." },
+  { label: "Appearance", icon: Palette, url: "/appearance", subtitle: "Customize the colors, fonts and style of your template." },
   { label: "Profile", icon: User, url: "/profile", subtitle: "Update your public profile details." },
   { label: "Analytics", icon: BarChart3, url: "/analytics", subtitle: "See how your orbit is performing." },
   { label: "Settings", icon: Settings, url: "/settings", subtitle: "Manage your account." },

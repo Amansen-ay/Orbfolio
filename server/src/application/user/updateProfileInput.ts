@@ -8,4 +8,6 @@ export interface UpdateProfileInput {
     state?: string;
     dateOfBirth?: Date;
     isPublic?: boolean;
+    /** Checked by the use case: comes straight from the request body. */
+    appearance?: unknown;
 }

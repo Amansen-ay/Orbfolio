@@ -1,3 +1,5 @@
+import type { UserAppearance } from "./appearance.js";
+
 export interface User{
     id:string,
     firstName:string,
@@ -13,6 +15,8 @@ export interface User{
     dateOfBirth?:Date,
     /** Public page visible to everyone. Missing (older accounts) means public. */
     isPublic?:boolean,
+    /** Template and colors of the public page. Missing means the defaults. */
+    appearance?:UserAppearance,
     createdAt: Date,
     updatedAt:Date
 }

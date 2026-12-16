@@ -1,3 +1,5 @@
+import type { UserAppearance } from "../../domain/user/appearance.js";
+
 export interface updateProfileOutput {
     id: string,
     firstName: string,
@@ -11,6 +13,7 @@ export interface updateProfileOutput {
     state?: string,
     dateOfBirth?: Date,
     isPublic: boolean,
+    appearance?: UserAppearance,
     createdAt: Date,
     updatedAt: Date
 }

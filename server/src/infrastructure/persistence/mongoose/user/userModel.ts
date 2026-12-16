@@ -1,4 +1,22 @@
 import mongoose from "mongoose";
+import type { UserAppearance } from "../../../../domain/user/appearance.js";
+
+const appearanceSchema = new mongoose.Schema<UserAppearance>(
+    {
+        template: { type: String, required: true },
+        desktopTemplate: { type: String, required: false },
+        banner: { type: String, required: false },
+        // Checked by parseAppearanceOptions before saving and again when read.
+        options: { type: mongoose.Schema.Types.Mixed, required: false },
+        colors: {
+            background: { type: String, required: true },
+            accent: { type: String, required: true },
+            username: { type: String, required: true },
+            text: { type: String, required: true },
+        },
+    },
+    { _id: false }
+);
 
 interface UserDocument {
     id:string,
@@ -14,6 +32,7 @@ interface UserDocument {
     state?:string,
     dateOfBirth?:Date,
     isPublic?:boolean,
+    appearance?:UserAppearance,
     createdAt: Date,
     updatedAt: Date,
 }
@@ -79,6 +98,10 @@ export const userSchema = new mongoose.Schema<UserDocument>(
         isPublic:{
             type:Boolean,
             default:true
+        },
+        appearance:{
+            type:appearanceSchema,
+            required:false
         }
     },
     {

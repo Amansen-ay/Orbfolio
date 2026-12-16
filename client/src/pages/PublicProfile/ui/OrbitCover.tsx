@@ -3,19 +3,19 @@ const RINGS = [190, 330, 490, 670, 870, 1090];
 
 // Small "planets" riding some of the rings. Each ring spins at its own speed and direction.
 const PLANETS = [
-  { ring: 330, size: 8, angle: 35, duration: 38, reverse: false, color: "bg-orange-400 shadow-[0_0_14px_rgba(251,146,60,0.9)]" },
-  { ring: 490, size: 6, angle: 200, duration: 55, reverse: true, color: "bg-yellow-300 shadow-[0_0_12px_rgba(253,224,71,0.8)]" },
-  { ring: 670, size: 10, angle: 310, duration: 70, reverse: false, color: "bg-rose-400 shadow-[0_0_16px_rgba(251,113,133,0.8)]" },
-  { ring: 870, size: 5, angle: 140, duration: 90, reverse: true, color: "bg-orange-300 shadow-[0_0_10px_rgba(253,186,116,0.8)]" },
+  { ring: 330, size: 8, angle: 35, duration: 38, reverse: false, color: "bg-(--pp-accent) shadow-[0_0_14px_var(--pp-accent)]" },
+  { ring: 490, size: 6, angle: 200, duration: 55, reverse: true, color: "bg-[color-mix(in_srgb,var(--pp-accent)_55%,white)] shadow-[0_0_12px_var(--pp-accent)]" },
+  { ring: 670, size: 10, angle: 310, duration: 70, reverse: false, color: "bg-(--pp-accent) shadow-[0_0_16px_var(--pp-accent)]" },
+  { ring: 870, size: 5, angle: 140, duration: 90, reverse: true, color: "bg-[color-mix(in_srgb,var(--pp-accent)_55%,white)] shadow-[0_0_10px_var(--pp-accent)]" },
 ];
 
-/** Dark cover with orbit rings around the avatar: the "orbit" in Orbfolio. */
+/** Dark cover with orbit rings around the avatar: the "orbit" in Orbfolio. Glows and planets use the page accent. */
 export function OrbitCover() {
   return (
     <div className="absolute inset-x-0 top-0 h-56 overflow-hidden bg-zinc-950 sm:h-64" aria-hidden="true">
       {/* Warm light rising from behind the avatar */}
-      <div className="absolute left-1/2 top-[calc(100%-10px)] h-[420px] w-[620px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-orange-500/25 blur-[90px]" />
-      <div className="absolute left-1/2 top-[calc(100%-10px)] h-40 w-40 -translate-x-1/2 -translate-y-1/2 rounded-full bg-orange-400/40 blur-3xl" />
+      <div className="absolute left-1/2 top-[calc(100%-10px)] h-[420px] w-[620px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-(--pp-accent)/25 blur-[90px]" />
+      <div className="absolute left-1/2 top-[calc(100%-10px)] h-40 w-40 -translate-x-1/2 -translate-y-1/2 rounded-full bg-(--pp-accent)/40 blur-3xl" />
 
       {/* Orbit rings, fading out as they get bigger */}
       {RINGS.map((diameter, index) => (

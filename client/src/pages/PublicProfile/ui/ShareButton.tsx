@@ -4,10 +4,17 @@ import { Check, Share2 } from "lucide-react";
 type ShareButtonProps = {
   url: string;
   title: string;
+  /** "dark" for the dark cover (default), "light" for light backgrounds. */
+  tone?: "dark" | "light";
 };
 
 /** Uses the phone's native share sheet when available, otherwise copies the link. */
-export function ShareButton({ url, title }: ShareButtonProps) {
+const TONE_CLASSES = {
+  dark: "border-white/15 bg-white/10 text-white backdrop-blur-md",
+  light: "border-(--pp-border) bg-(--pp-surface) text-(--pp-heading) shadow-sm",
+};
+
+export function ShareButton({ url, title, tone = "dark" }: ShareButtonProps) {
   const [copied, setCopied] = useState(false);
 
   async function share() {
@@ -34,7 +41,7 @@ export function ShareButton({ url, title }: ShareButtonProps) {
     <button
       type="button"
       onClick={share}
-      className="flex h-10 items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 text-sm font-semibold text-white backdrop-blur-md transition hover:border-orange-400/60 hover:bg-orange-500/20 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-orange-400/40"
+      className={`flex h-10 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition ${TONE_CLASSES[tone]} hover:border-(--pp-accent)/60 hover:bg-(--pp-accent)/20 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-(--pp-accent)/40`}
     >
       {copied ? <Check size={16} strokeWidth={3} /> : <Share2 size={16} />}
       {copied ? "Link copied" : "Share"}

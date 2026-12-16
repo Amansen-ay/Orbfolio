@@ -78,9 +78,9 @@ export function NextStepsPanel() {
         />
         <StepRow
           icon={Palette}
-          title="Customize appearance"
-          subtitle="Pick a template and your colors"
-          onClick={() => navigate("/appearance")}
+          title="Choose a template"
+          subtitle="Pick a layout, then customize it"
+          onClick={() => navigate("/templates")}
         />
         <StepRow
           icon={Share2}

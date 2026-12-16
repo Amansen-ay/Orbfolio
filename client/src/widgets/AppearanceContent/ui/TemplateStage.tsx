@@ -1,62 +1,117 @@
-import { Check, SlidersHorizontal, Sparkles } from "lucide-react";
+import { Check, Loader2, Monitor, SlidersHorizontal, Smartphone, Sparkles, type LucideIcon } from "lucide-react";
 import { ScaleToFit } from "@/shared/ui/ScaleToFit";
-import { TemplatePreviewPhone, type AppearanceColors, type PreviewProfile, type TemplateVariant } from "./TemplatePreviewPhone";
-import { TEMPLATES } from "../model/templates";
+import { DevicePreview, DeviceThumbnail } from "./DevicePreview";
+import type { AppearanceOptions } from "@/shared/config/appearanceOptions";
+import type { AppearanceColors, PreviewProfile } from "./TemplatePreviewPhone";
+import { TEMPLATES_BY_DEVICE } from "../model/templates";
+import { PREVIEW_BOX, type AnyTemplate, type Device } from "../model/devices";
 
 type TemplateStageProps = {
-  /** The template shown on the big phone. */
-  previewing: TemplateVariant;
-  /** The template the page currently uses. */
-  applied: TemplateVariant;
+  device: Device;
+  onDeviceChange: (device: Device) => void;
+  /** The template shown on the big preview. */
+  previewing: AnyTemplate;
+  /** The template the page currently uses on this device. */
+  applied: AnyTemplate;
   colors: AppearanceColors;
+  options?: AppearanceOptions;
   profile: PreviewProfile;
-  onPreview: (template: TemplateVariant) => void;
-  onApply: (template: TemplateVariant) => void;
+  banner?: string;
+  onPreview: (template: AnyTemplate) => void;
+  onApply: (template: AnyTemplate) => void;
   /** Opens the customize view for the template being previewed. */
-  onCustomize: (template: TemplateVariant) => void;
+  onCustomize: (template: AnyTemplate) => void;
+  isSaving?: boolean;
+  error?: string;
 };
 
-// TemplatePreviewPhone "lg" is 240 wide at 9:19 (≈507 tall); the bezel adds 6px a side.
-const PHONE_WIDTH = 252;
-const PHONE_HEIGHT = 519;
+const DEVICES: { id: Device; label: string; icon: LucideIcon }[] = [
+  { id: "phone", label: "Phone templates", icon: Smartphone },
+  { id: "desktop", label: "Desktop templates", icon: Monitor },
+];
 
 /**
- * Dark showcase: a big live phone using the stage's full height, with the template's details
- * and every available template beside it.
+ * Dark showcase: a big live preview (phone or desktop browser) with the template's details beside it,
+ * and every template for the chosen device in a scrolling strip underneath.
  */
-export function TemplateStage({ previewing, applied, colors, profile, onPreview, onApply, onCustomize }: TemplateStageProps) {
-  const template = TEMPLATES.find((item) => item.id === previewing) ?? TEMPLATES[0];
+export function TemplateStage({
+  device,
+  onDeviceChange,
+  previewing,
+  applied,
+  colors,
+  options,
+  profile,
+  banner,
+  onPreview,
+  onApply,
+  onCustomize,
+  isSaving,
+  error,
+}: TemplateStageProps) {
+  const templates = TEMPLATES_BY_DEVICE[device];
+  const template = templates.find((item) => item.id === previewing) ?? templates[0];
   const isApplied = template.id === applied;
+  const box = PREVIEW_BOX[device];
 
   return (
-    <section className="relative flex h-full min-h-[620px] min-w-0 overflow-hidden rounded-3xl bg-zinc-950 text-white shadow-sm lg:min-h-0">
+    <section className="relative flex min-w-0 flex-col overflow-hidden rounded-3xl bg-zinc-950 text-white shadow-sm">
       {/* Subtle diagonal texture */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 bg-[repeating-linear-gradient(135deg,rgba(255,255,255,0.035)_0_1px,transparent_1px_16px)]"
       />
 
-      {/* Phone: as large as the stage allows */}
-      <div className="relative min-h-0 min-w-0 flex-1 py-6">
+      {/* Fixed height so templates show at full size; the page scrolls instead of shrinking them */}
+      <div className="relative flex h-[720px]">
+      {/* Preview: as large as the stage allows */}
+      <div className={`relative min-h-0 min-w-0 flex-1 ${device === "desktop" ? "p-6" : "py-5"}`}>
         <div
           aria-hidden
           className="pointer-events-none absolute left-1/2 top-1/2 h-[75%] w-[55%] -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl"
           style={{ backgroundColor: `${colors.accent}33` }}
         />
-        <ScaleToFit width={PHONE_WIDTH} height={PHONE_HEIGHT} maxScale={1.6}>
-          <div key={template.id} className="fade-up rounded-[44px] bg-zinc-700 p-[6px] shadow-[0_30px_80px_rgba(0,0,0,0.6)] ring-1 ring-white/15">
-            <TemplatePreviewPhone template={template.id} colors={colors} profile={profile} size="lg" />
+        <ScaleToFit key={device} width={box.width} height={box.height} maxScale={1.6}>
+          <div key={template.id} className="fade-up h-full">
+            <DevicePreview device={device} template={template.id} colors={colors} options={options} profile={profile} banner={banner} />
           </div>
         </ScaleToFit>
       </div>
 
-      {/* Details and every template */}
-      <div className="relative flex w-[320px] shrink-0 flex-col overflow-y-auto border-l border-white/10 px-6 py-6 xl:w-[360px]">
-        <div key={template.id} className="fade-up">
-          <span className="inline-flex rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-zinc-300">
+      {/* Details */}
+      <div className="relative flex min-h-0 w-[320px] shrink-0 flex-col justify-center overflow-y-auto border-l border-white/10 px-6 py-6 xl:w-[360px]">
+        <div className="flex items-start justify-between gap-3">
+          <span className="mt-0.5 inline-flex rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-zinc-300">
             {template.tag}
           </span>
 
+          {/* Device switch */}
+          <div role="radiogroup" aria-label="Device" className="flex gap-1 rounded-xl border border-white/10 bg-white/5 p-1">
+            {DEVICES.map(({ id, label, icon: Icon }) => {
+              const isActive = id === device;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  role="radio"
+                  aria-checked={isActive}
+                  aria-label={label}
+                  title={label}
+                  onClick={() => onDeviceChange(id)}
+                  className={`flex h-8 w-8 items-center justify-center rounded-lg transition ${
+                    isActive
+                      ? "bg-orange-500 text-white shadow-[0_6px_16px_rgba(249,115,22,0.35)]"
+                      : "text-zinc-400 hover:bg-white/10 hover:text-white"
+                  }`}
+                >
+                  <Icon size={15} />
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div key={`${device}-${template.id}`} className="fade-up">
           <h2 className="mt-2.5 text-2xl font-bold tracking-tight">{template.name}</h2>
           <p className="mt-1.5 text-[13px] leading-5 text-zinc-400">{template.description}</p>
 
@@ -79,10 +134,11 @@ export function TemplateStage({ previewing, applied, colors, profile, onPreview,
               <button
                 type="button"
                 onClick={() => onApply(template.id)}
-                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-3.5 text-[13px] font-semibold text-zinc-900 transition hover:bg-orange-50"
+                disabled={isSaving}
+                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-3.5 text-[13px] font-semibold text-zinc-900 transition hover:bg-orange-50 disabled:opacity-70"
               >
-                <Check size={14} />
-                Use this template
+                {isSaving ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}
+                {isSaving ? "Saving..." : "Use this template"}
               </button>
             )}
 
@@ -95,42 +151,51 @@ export function TemplateStage({ previewing, applied, colors, profile, onPreview,
               Customize
             </button>
           </div>
+
+          {error && (
+            <p role="alert" className="mt-3 text-[13px] text-red-400">
+              {error}
+            </p>
+          )}
         </div>
 
-        <div className="mt-auto pt-6">
-          <p className="mb-2.5 text-[10px] font-bold uppercase tracking-wider text-zinc-500">
-            All templates · {TEMPLATES.length}
-          </p>
+      </div>
+      </div>
 
-          <div className="grid grid-cols-2 gap-2.5">
-            {TEMPLATES.map((item) => {
-              const isPreviewing = item.id === previewing;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => onPreview(item.id)}
-                  aria-pressed={isPreviewing}
-                  className={`overflow-hidden rounded-xl border text-left transition ${
-                    isPreviewing
-                      ? "border-orange-400 ring-2 ring-orange-400/40"
-                      : "border-white/10 hover:border-white/30"
-                  }`}
-                >
-                  {/* Top of the phone, cropped */}
-                  <div className="relative h-20 overflow-hidden bg-zinc-800/70">
-                    <div className="absolute left-1/2 top-2.5 origin-top -translate-x-1/2 scale-[0.55]">
-                      <TemplatePreviewPhone template={item.id} colors={colors} profile={profile} size="sm" />
-                    </div>
-                  </div>
-                  <div className="flex items-center justify-between gap-2 bg-zinc-900 px-2.5 py-1.5">
-                    <span className="truncate text-xs font-semibold text-zinc-100">{item.name}</span>
-                    {item.id === applied && <Check size={13} className="shrink-0 text-green-400" />}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
+      {/* Every template for this device, in a strip under the preview */}
+      <div className="relative border-t border-white/10 px-6 pb-4 pt-3">
+        <p className="mb-2.5 text-[10px] font-bold uppercase tracking-wider text-zinc-500">
+          {device === "desktop" ? "Desktop" : "Phone"} templates · {templates.length}
+        </p>
+
+        <div
+          key={device}
+          className="fade-up -mx-1 flex gap-3 overflow-x-auto px-1 pb-1.5 pt-1 [scrollbar-color:rgba(255,255,255,0.2)_transparent] [scrollbar-width:thin]"
+        >
+          {templates.map((item) => {
+            const isPreviewing = item.id === template.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => onPreview(item.id)}
+                aria-pressed={isPreviewing}
+                className={`w-36 shrink-0 overflow-hidden rounded-xl border text-left transition ${
+                  isPreviewing
+                    ? "border-orange-400 ring-2 ring-orange-400/40"
+                    : "border-white/10 hover:border-white/30"
+                }`}
+              >
+                <div className="relative h-20 overflow-hidden bg-zinc-800/70">
+                  <DeviceThumbnail device={device} template={item.id} colors={colors} options={options} profile={profile} banner={banner} />
+                </div>
+                <div className="flex items-center justify-between gap-2 bg-zinc-900 px-2.5 py-1.5">
+                  <span className="truncate text-xs font-semibold text-zinc-100">{item.name}</span>
+                  {item.id === applied && <Check size={13} className="shrink-0 text-green-400" />}
+                </div>
+              </button>
+            );
+          })}
         </div>
       </div>
     </section>
