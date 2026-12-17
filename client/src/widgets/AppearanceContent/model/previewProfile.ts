@@ -8,6 +8,10 @@ import {
   FaTiktok,
   FaTwitter,
   FaYoutube,
+  FaPenNib,
+  FaRocket,
+  FaCalendarAlt,
+  FaNewspaper,
 } from "react-icons/fa";
 import { MdEmail } from "react-icons/md";
 import type { PreviewProfile } from "../ui/TemplatePreviewPhone";
@@ -27,6 +31,11 @@ const PLACEHOLDER_LINKS: ResolvedLink[] = [
   { label: "Instagram", icon: FaInstagram, host: "instagram.com/amansen", social: true },
   { label: "YouTube", icon: FaYoutube, host: "youtube.com/@amansen", social: true },
   { label: "Contact Me", icon: MdEmail, host: "hello@amansen.dev", social: false },
+  // More non-social samples, so templates that turn socials into an icon row still get a full set of buttons.
+  { label: "Latest Project", icon: FaRocket, host: "amansen.dev/projects", social: false },
+  { label: "My Blog", icon: FaPenNib, host: "amansen.dev/blog", social: false },
+  { label: "Book a Call", icon: FaCalendarAlt, host: "cal.com/amansen", social: false },
+  { label: "Newsletter", icon: FaNewspaper, host: "amansen.substack.com", social: false },
 ];
 
 const ICONS_BY_HOSTNAME: { match: string; icon: IconType }[] = [
@@ -85,20 +94,24 @@ export type ResolvedProfile = {
   links: ResolvedLink[];
 };
 
+/** Which links a preview shows: own = only the user's, sample = only placeholders, mixed = own then placeholders. */
+export type LinkSource = "own" | "sample" | "mixed";
+
 /** The user's own links first, then placeholder links (skipping ones they already have) to fill the slots. */
 export function resolveProfile(
   profile: PreviewProfile | undefined,
   slots: number,
-  options?: AppearanceOptions
+  options?: AppearanceOptions,
+  links: LinkSource = "mixed"
 ): ResolvedProfile {
-  const own: ResolvedLink[] = (profile?.links ?? []).map((link) => ({
+  const own: ResolvedLink[] = (links === "sample" ? [] : profile?.links ?? []).map((link) => ({
     label: link.title,
     icon: iconForUrl(link.url),
     host: hostOf(link.url),
     social: Boolean(socialMatch(link.url)),
   }));
   const taken = new Set(own.map((link) => link.label.trim().toLowerCase()));
-  const fillers = PLACEHOLDER_LINKS.filter((link) => !taken.has(link.label.toLowerCase()));
+  const fillers = links === "own" ? [] : PLACEHOLDER_LINKS.filter((link) => !taken.has(link.label.toLowerCase()));
 
   return {
     name: profile?.name?.trim() || PLACEHOLDER.name,
@@ -107,7 +120,8 @@ export function resolveProfile(
     bio: options?.showBio === false ? "" : profile?.bio?.trim() || PLACEHOLDER.bio,
     avatar: profile?.avatar || undefined,
     location: options?.showLocation === false ? "" : profile?.location?.trim() || PLACEHOLDER.location,
-    links: [...own, ...fillers].slice(0, slots),
+    // All of the user's links (pages scroll), then samples to fill a short list.
+    links: [...own, ...fillers.slice(0, Math.max(0, slots - own.length))],
   };
 }
 

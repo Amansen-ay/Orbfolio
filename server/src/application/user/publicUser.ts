@@ -1,9 +1,27 @@
 import type { UserAppearance } from "../../domain/user/appearance.js";
+import type { BlockData, BlockLayout, BlockType, TileSize } from "../../domain/blocks/block.js";
+import type { LinkLayout } from "../../domain/links/link.js";
+
+export interface PublicBlock {
+    id: string;
+    type: BlockType;
+    title?: string;
+    data: BlockData;
+    /** Resolved for visitors: "afterLink" always names a visible link. */
+    placement: "top" | "afterLink" | "bottom";
+    afterLinkId?: string;
+    size?: TileSize;
+    layout?: BlockLayout;
+}
 
 export interface PublicLink {
     id: string;
     title: string;
     url: string;
+    layout: LinkLayout;
+    thumbnail?: string;
+    size?: TileSize;
+    highlight?: boolean;
 }
 
 /**
@@ -21,4 +39,6 @@ export interface PublicUser {
     state?: string;
     appearance?: UserAppearance;
     links: PublicLink[];
+    /** Switched-on content blocks, in page order. */
+    blocks: PublicBlock[];
 }

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Loader2 } from "lucide-react";
+import { CustomizeSkeleton } from "./ui/PageSkeletons";
 import { CustomizeView } from "./ui/CustomizeView";
 import { DEFAULT_COLORS } from "./model/templates";
 import type { Device } from "./model/devices";
@@ -20,6 +20,7 @@ import { usePreviewProfile } from "./model/usePreviewProfile";
 import { useCurrentUser } from "@/shared/hooks/useCurrentUser";
 import { useUpdateAppearance } from "@/shared/hooks/useUpdateAppearance";
 import { errorMessage } from "@/shared/api/errorMessage";
+import { ConfirmDialog } from "@/shared/ui/ConfirmDialog";
 
 /**
  * The Appearance page: customize the template your page uses (?device=desktop for the computer one).
@@ -38,6 +39,10 @@ export function AppearanceContent() {
   const { mutate: save, isPending: isSaving, error, reset: clearError } = useUpdateAppearance();
 
   const [draft, setDraft] = useState<Appearance | null>(null);
+  /** Which unsaved-changes question is open, if any. */
+  const [confirming, setConfirming] = useState<"discard" | "leave" | null>(null);
+  /** Where "Leave without saving" goes. */
+  const [leaveTo, setLeaveTo] = useState("/templates");
 
   const start = pickedTemplate ? withTemplate(saved, device, pickedTemplate) : saved;
   const editing = draft ?? start;
@@ -55,28 +60,32 @@ export function AppearanceContent() {
   }
 
   function discard() {
-    if (isDirty && !window.confirm("Discard your unsaved changes?")) return;
+    setConfirming(null);
     clearError();
     setDraft(null);
     setParams(device);
   }
 
-  function openTemplates() {
-    if (isDirty && !window.confirm("Leave without saving your changes?")) return;
-    navigate(device === "desktop" ? "/templates?device=desktop" : "/templates");
+  function leave(to: string) {
+    if (isDirty) {
+      setLeaveTo(to);
+      setConfirming("leave");
+      return;
+    }
+    navigate(to);
   }
 
   if (isLoading) {
     return (
-      <main className="flex h-[calc(100dvh-4rem)] w-full items-center justify-center text-zinc-400">
-        <Loader2 className="animate-spin" size={22} />
+      <main className="w-full p-5">
+        <CustomizeSkeleton />
       </main>
     );
   }
 
   return (
     <main className="w-full p-5">
-      <div className="fade-up">
+      <div>
         <CustomizeView
           device={device}
           onDeviceChange={changeDevice}
@@ -105,8 +114,32 @@ export function AppearanceContent() {
               }
             )
           }
-          onDiscard={discard}
-          onChangeTemplate={openTemplates}
+          onDiscard={() => (isDirty ? setConfirming("discard") : discard())}
+          onChangeTemplate={() => leave(device === "desktop" ? "/templates?device=desktop" : "/templates")}
+          onOpenLayout={() => leave("/appearance/layout")}
+        />
+
+        <ConfirmDialog
+          open={confirming === "discard"}
+          tone="danger"
+          title="Discard your changes?"
+          description="Everything you changed since your last save will be lost. Your live page stays as it is."
+          confirmLabel="Discard changes"
+          cancelLabel="Keep editing"
+          onConfirm={discard}
+          onCancel={() => setConfirming(null)}
+        />
+        <ConfirmDialog
+          open={confirming === "leave"}
+          title="Leave without saving?"
+          description="You have unsaved changes. Save them first, or leave and lose them."
+          confirmLabel="Leave without saving"
+          cancelLabel="Keep editing"
+          onConfirm={() => {
+            setConfirming(null);
+            navigate(leaveTo);
+          }}
+          onCancel={() => setConfirming(null)}
         />
       </div>
     </main>

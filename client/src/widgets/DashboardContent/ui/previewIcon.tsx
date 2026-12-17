@@ -1,5 +1,6 @@
 import type { JSX } from "react";
 import { Globe } from "lucide-react";
+import { SiteFavicon } from "@/shared/ui/SiteFavicon";
 import {
   FaGithub,
   FaYoutube,
@@ -31,7 +32,8 @@ export function getPreviewIcon(url: string): JSX.Element {
   try {
     const hostname = new URL(url).hostname.replace(/^www\./, "");
     const match = ICONS_BY_HOSTNAME.find((entry) => hostname === entry.match || hostname.endsWith(`.${entry.match}`));
-    return match?.icon ?? <Globe size={15} />;
+    // Well-known sites keep their brand mark (it takes the template's text color); others show their favicon.
+    return match?.icon ?? <SiteFavicon key={hostname} url={url} size={16} />;
   } catch {
     return <Globe size={15} />;
   }

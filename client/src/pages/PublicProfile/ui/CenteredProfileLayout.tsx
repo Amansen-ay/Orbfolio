@@ -1,11 +1,13 @@
 import type { CSSProperties } from "react";
 import { Link2 } from "lucide-react";
-import type { PublicLink, PublicProfile } from "@/shared/api/publicProfile";
-import { getLinkVisual } from "@/widgets/MyLinksContent/ui/linkVisual";
+import { PageFlow, SurfaceLinks } from "@/shared/ui/PageBlocks";
+import { WHITE, inkOn } from "@/shared/config/contrast";
+import { themeForProfile } from "../theme";
+import type { PublicProfile } from "@/shared/api/publicProfile";
 import { getPreviewIcon } from "@/widgets/DashboardContent/ui/previewIcon";
 import { isSocialLink, safeHref } from "../linkUtils";
 import { ProfileFooter, ProfileTopBar } from "./ProfileChrome";
-import { effectScale, type AppearanceOptions } from "@/shared/config/appearanceOptions";
+import { effectScale, socialStyle, splitSocials, type AppearanceOptions } from "@/shared/config/appearanceOptions";
 
 export type CenteredVariant = "soft" | "gradient" | "glass" | "dusk";
 
@@ -24,8 +26,10 @@ type VariantStyle = {
   text: string;
   username: string;
   avatarRing: string;
-  button: string;
 };
+
+/** Body text on light pages: the heading color softened by the owner's text color, still 4.5:1. */
+const LIGHT_TEXT = "text-[color-mix(in_srgb,var(--pp-heading)_78%,var(--pp-text))]";
 
 const VARIANTS: Record<CenteredVariant, VariantStyle> = {
   soft: {
@@ -35,71 +39,36 @@ const VARIANTS: Record<CenteredVariant, VariantStyle> = {
     },
     tone: "light",
     heading: "text-(--pp-heading)",
-    text: "text-(--pp-text)",
-    username: "text-(--pp-username)",
+    text: LIGHT_TEXT,
+    username: "text-(--pp-username-on-bg)",
     avatarRing: "shadow-[0_20px_50px_rgba(15,23,42,0.18)]",
-    button:
-      "h-16 rounded-[var(--pp-btn-radius,1rem)] border border-(--pp-border) bg-(--pp-surface) text-(--pp-heading) shadow-[0_6px_20px_rgba(15,23,42,0.06)] hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(15,23,42,0.1)]",
   },
+  // Gradient Glow's page text follows the accent: white or near-black, whichever reads on it (see gradientStyle).
   gradient: {
-    page: {
-      background:
-        "linear-gradient(180deg, var(--pp-accent), color-mix(in srgb, var(--pp-accent) 45%, #ffffff))",
-    },
+    page: {},
     tone: "dark",
-    heading: "text-white",
-    text: "text-white/85",
-    username: "text-white",
+    heading: "text-(--pp-on-accent)",
+    text: "text-(--pp-on-accent)",
+    username: "text-(--pp-on-accent)",
     avatarRing: "ring-4 ring-white/70 shadow-xl",
-    button: "h-14 rounded-[var(--pp-btn-radius,0.375rem)] border-2 border-white/85 text-white hover:bg-white/15",
   },
   glass: {
     page: { background: "var(--pp-bg)" },
     tone: "light",
     heading: "text-(--pp-heading)",
-    text: "text-(--pp-text)",
-    username: "text-(--pp-username)",
+    text: LIGHT_TEXT,
+    username: "text-(--pp-username-on-bg)",
     avatarRing: "ring-4 ring-white/80 shadow-xl",
-    button:
-      "h-13 rounded-[var(--pp-btn-radius,9999px)] border border-white/80 bg-white/50 text-sm uppercase tracking-[0.12em] text-(--pp-heading) shadow-sm backdrop-blur-md hover:bg-white/70",
   },
   dusk: {
-    page: {
-      background:
-        "radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--pp-accent) 35%, transparent), transparent 55%), color-mix(in srgb, var(--pp-bg) 6%, #0b0b0e)",
-    },
+    page: {},
     tone: "dark",
     heading: "text-white",
-    text: "text-white/70",
-    username: "text-(--pp-username)",
+    text: "text-white/80",
+    username: "text-(--pp-username-on-dark)",
     avatarRing: "ring-4 ring-(--pp-accent) shadow-[0_0_40px_color-mix(in_srgb,var(--pp-accent)_45%,transparent)]",
-    button: "h-14 rounded-[var(--pp-btn-radius,0.75rem)] bg-(--pp-accent) text-white hover:brightness-110",
   },
 };
-
-function LinkButton({ link, variant, index }: { link: PublicLink; variant: CenteredVariant; index: number }) {
-  const style = VARIANTS[variant];
-  const visual = variant === "soft" ? getLinkVisual(link.url) : null;
-
-  return (
-    <a
-      href={safeHref(link.url)}
-      target="_blank"
-      rel="noopener noreferrer"
-      className={`fade-up relative flex items-center justify-center px-16 font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/50 ${style.button}`}
-      style={{ animationDelay: `${120 + index * 50}ms` }}
-    >
-      {visual ? (
-        <span className={`absolute left-2.5 flex h-11 w-11 items-center justify-center rounded-xl text-lg text-zinc-800 ${visual.background}`}>
-          {visual.icon}
-        </span>
-      ) : (
-        <span className="absolute left-5 opacity-90 [&_svg]:h-[18px] [&_svg]:w-[18px]">{getPreviewIcon(link.url)}</span>
-      )}
-      <span className="truncate">{link.title}</span>
-    </a>
-  );
-}
 
 /** The page background, with the Customize settings for Gradient Glow and Dusk applied. */
 function pageBackground(variant: CenteredVariant, options: AppearanceOptions): CSSProperties {
@@ -127,12 +96,14 @@ function blob(color: string, percent: number, options: AppearanceOptions): CSSPr
  * Glass and Dusk show social links as icons and the rest as buttons; the others show every link as a button.
  */
 export function CenteredProfileLayout({ profile, name, variant, desktop }: CenteredProfileLayoutProps) {
-  const style = VARIANTS[variant];
+  // Gradient Glow: light chrome (top bar, footer) when the accent needs dark text.
+  const gradientTone: VariantStyle["tone"] = inkOn(themeForProfile(profile).accent) === WHITE ? "dark" : "light";
+  const style = variant === "gradient" ? { ...VARIANTS.gradient, tone: gradientTone } : VARIANTS[variant];
   const options = profile.appearance?.options ?? {};
   const links = profile.links.filter((link) => safeHref(link.url));
-  const showsSocialIcons = (variant === "glass" || variant === "dusk") && options.showSocials !== false;
-  const socialLinks = showsSocialIcons ? links.filter((link) => isSocialLink(link.url)).slice(0, 6) : [];
-  const buttonLinks = showsSocialIcons ? links.filter((link) => !socialLinks.includes(link)) : links;
+  // Frosted Glass and Dusk have an icon row (icons by default); Soft Pill and Gradient Glow show every link as a row.
+  const hasIconRow = variant === "glass" || variant === "dusk";
+  const { icons: socialLinks, rows: buttonLinks } = splitSocials(links, (link) => isSocialLink(link.url), hasIconRow ? socialStyle(options) : "rows");
 
   const socialRow = socialLinks.length > 0 && (
     <div className={`fade-up flex flex-wrap justify-center ${variant === "dusk" ? "mt-8 gap-6" : "mt-4 gap-2.5"}`} style={{ animationDelay: "100ms" }}>
@@ -157,7 +128,7 @@ export function CenteredProfileLayout({ profile, name, variant, desktop }: Cente
   );
 
   return (
-    <div className="relative min-h-dvh overflow-hidden" style={pageBackground(variant, options)}>
+    <div className="relative min-h-[var(--pp-vh,100dvh)] overflow-hidden" style={pageBackground(variant, options)}>
       {/* Frosted Glass: soft color blobs behind everything */}
       {variant === "glass" && (
         <div aria-hidden className="pointer-events-none fixed inset-0">
@@ -167,16 +138,16 @@ export function CenteredProfileLayout({ profile, name, variant, desktop }: Cente
         </div>
       )}
 
-      <div className={`relative mx-auto flex min-h-dvh flex-col px-5 ${desktop ? "max-w-3xl" : "max-w-xl"}`}>
+      <div className={`relative mx-auto flex min-h-[var(--pp-vh,100dvh)] flex-col px-4 ${desktop ? "max-w-[612px]" : "max-w-xl"}`}>
         <ProfileTopBar profile={profile} name={name} tone={style.tone} />
 
-        <main className={`flex flex-1 flex-col items-center pb-12 text-center ${desktop ? "pt-10" : "pt-6"}`}>
+        <main className={`flex flex-1 flex-col items-center pb-4 text-center ${desktop ? "pt-10" : "pt-6"}`}>
           {/* Photo */}
-          <div className={`fade-up overflow-hidden rounded-[var(--pp-avatar-radius,9999px)] ${style.avatarRing} ${variant === "soft" ? "h-36 w-36" : "h-28 w-28"}`}>
+          <div className={`fade-up overflow-hidden rounded-[var(--pp-avatar-radius,9999px)] ${style.avatarRing} h-24 w-24`}>
             {profile.avatar ? (
               <img src={profile.avatar} alt={name} className="h-full w-full object-cover" />
             ) : (
-              <div className="flex h-full w-full items-center justify-center bg-(--pp-accent) text-4xl font-black text-white">
+              <div className="flex h-full w-full items-center justify-center bg-(--pp-accent) text-4xl font-black text-(--pp-on-accent)">
                 {name.charAt(0).toUpperCase()}
               </div>
             )}
@@ -185,14 +156,14 @@ export function CenteredProfileLayout({ profile, name, variant, desktop }: Cente
           {/* Identity: Soft Pill leads with the @username */}
           {variant === "soft" ? (
             <>
-              <h1 className={`fade-up mt-6 break-words text-3xl font-black tracking-[-0.02em] ${style.heading}`} style={{ animationDelay: "50ms" }}>
+              <h1 className={`fade-up mt-5 break-words text-[22px] font-bold leading-7 tracking-[-0.01em] ${style.heading}`} style={{ animationDelay: "50ms" }}>
                 @{profile.username ?? name}
               </h1>
               <p className={`fade-up mt-1 text-sm font-semibold ${style.text}`} style={{ animationDelay: "70ms" }}>{name}</p>
             </>
           ) : (
             <>
-              <h1 className={`fade-up mt-6 break-words text-3xl font-black tracking-[-0.02em] ${style.heading}`} style={{ animationDelay: "50ms" }}>
+              <h1 className={`fade-up mt-5 break-words text-[22px] font-bold leading-7 tracking-[-0.01em] ${style.heading}`} style={{ animationDelay: "50ms" }}>
                 {name}
               </h1>
               {profile.username && (
@@ -204,7 +175,7 @@ export function CenteredProfileLayout({ profile, name, variant, desktop }: Cente
           )}
 
           {profile.bio && (
-            <p className={`fade-up mt-3 max-w-md whitespace-pre-line break-words leading-7 ${style.text}`} style={{ animationDelay: "90ms" }}>
+            <p className={`fade-up mt-2 line-clamp-2 max-w-md whitespace-pre-line break-words text-[15px] leading-6 ${style.text}`} style={{ animationDelay: "90ms" }}>
               {profile.bio}
             </p>
           )}
@@ -212,13 +183,18 @@ export function CenteredProfileLayout({ profile, name, variant, desktop }: Cente
           {variant === "glass" && socialRow}
 
           {/* Links */}
-          <div className={`mt-8 w-full ${desktop ? "grid grid-cols-2 gap-4" : "flex flex-col gap-3.5"}`}>
-            {buttonLinks.map((link, index) => (
-              <LinkButton key={link.id} link={link} variant={variant} index={index} />
-            ))}
+          <div className="mt-7 w-full">
+            <PageFlow
+              template={variant}
+              links={buttonLinks}
+              allLinks={profile.links}
+              blocks={profile.blocks}
+              linkIcon={getPreviewIcon}
+              renderLinks={(run, start) => <SurfaceLinks links={run} start={start} linkIcon={getPreviewIcon} />}
+            />
           </div>
 
-          {links.length === 0 && (
+          {links.length === 0 && profile.blocks.length === 0 && (
             <div className={`fade-up mt-2 flex flex-col items-center gap-2 ${style.text}`}>
               <Link2 size={22} />
               <p className="font-semibold">No links yet. Check back soon!</p>

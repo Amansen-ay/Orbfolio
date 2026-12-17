@@ -1,6 +1,7 @@
 import { ChevronDown } from "lucide-react";
 import { AccountMenu } from "@/features/auth/ui/AccountMenu";
-import { useCurrentUser } from "@/shared/hooks/useCurrentUser";
+import { useAccountIdentity } from "@/features/auth/model/useAccountIdentity";
+import { UserAvatar } from "@/features/auth/ui/UserAvatar";
 
 type ProfileMenuProps = {
   /** Sidebar expanded (shows name) or collapsed (avatar only). */
@@ -9,9 +10,8 @@ type ProfileMenuProps = {
 
 /** The profile card at the bottom of the sidebar; clicking it opens the account menu. */
 export function ProfileMenu({ isOpen: sidebarOpen }: ProfileMenuProps) {
-  const { data } = useCurrentUser();
-  const name: string = data?.displayName || [data?.firstName, data?.lastName].filter(Boolean).join(" ");
-  const username: string | undefined = data?.username;
+  const identity = useAccountIdentity();
+  const { name, username, loading } = identity;
 
   return (
     <AccountMenu>
@@ -27,19 +27,22 @@ export function ProfileMenu({ isOpen: sidebarOpen }: ProfileMenuProps) {
             ${sidebarOpen ? "" : "justify-center"}
           `}
         >
-          {data?.avatar ? (
-            <img src={data.avatar} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover" />
-          ) : (
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-orange-500 text-sm font-bold text-white">
-              {name ? name[0].toUpperCase() : "?"}
-            </span>
-          )}
+          <UserAvatar identity={identity} tone="dark" className="h-10 w-10 text-sm" />
 
           {sidebarOpen && (
             <>
               <div className="sidebar-label-in ml-3 min-w-0 flex-1 text-left">
-                <p className="truncate text-sm font-semibold text-white">{name || "Your profile"}</p>
-                {username && <p className="truncate text-sm text-zinc-400">@{username}</p>}
+                {loading ? (
+                  <span aria-hidden className="block space-y-1.5">
+                    <span className="block h-3.5 w-24 animate-pulse rounded bg-zinc-700 motion-reduce:animate-none" />
+                    <span className="block h-3 w-16 animate-pulse rounded bg-zinc-700/70 motion-reduce:animate-none" />
+                  </span>
+                ) : (
+                  <>
+                    <p className="truncate text-sm font-semibold text-white">{name || "Your account"}</p>
+                    {username && <p className="truncate text-sm text-zinc-400">@{username}</p>}
+                  </>
+                )}
               </div>
 
               <ChevronDown

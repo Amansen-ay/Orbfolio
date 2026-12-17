@@ -10,7 +10,8 @@ type ShareButtonProps = {
 
 /** Uses the phone's native share sheet when available, otherwise copies the link. */
 const TONE_CLASSES = {
-  dark: "border-white/15 bg-white/10 text-white backdrop-blur-md",
+  // Dark enough behind white text to read at 4.5:1 over any photo or glow.
+  dark: "border-white/15 bg-black/35 text-white backdrop-blur-md",
   light: "border-(--pp-border) bg-(--pp-surface) text-(--pp-heading) shadow-sm",
 };
 

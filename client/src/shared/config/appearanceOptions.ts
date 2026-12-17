@@ -16,7 +16,10 @@ export type AppearanceOptions = {
   effectStrength?: "subtle" | "medium" | "strong";
   showBio?: boolean;
   showLocation?: boolean;
+  /** Older on/off switch for the icon row; off now means "rows". Superseded by socialLinks. */
   showSocials?: boolean;
+  /** Social links as a row of icons, as normal rows like other links, or both. Missing: the template's default. */
+  socialLinks?: SocialStyle;
   /** Bento: top link as a big featured tile. */
   featuredLink?: boolean;
   /** Editorial: 01, 02, ... before each link. */
@@ -28,6 +31,24 @@ export type AppearanceOptions = {
   /** Backdrop / Sunlit page photo, Boutique cover. Missing means built-in art. */
   backgroundImage?: string;
 };
+
+export type SocialStyle = "icons" | "rows" | "both";
+
+/**
+ * How a page shows social links (GitHub, Instagram, ...): the owner's choice, else the older switch
+ * (off meant rows), else the template's own default.
+ */
+export function socialStyle(options: AppearanceOptions | undefined, templateDefault: SocialStyle = "icons"): SocialStyle {
+  if (options?.socialLinks) return options.socialLinks;
+  return options?.showSocials === false ? "rows" : templateDefault;
+}
+
+/** Splits a page's links into the icon row and the links shown as rows, following socialStyle. */
+export function splitSocials<L>(links: L[], isSocial: (link: L) => boolean, style: SocialStyle, maxIcons = 6): { icons: L[]; rows: L[] } {
+  const icons = style === "rows" ? [] : links.filter(isSocial).slice(0, maxIcons);
+  const rows = style === "icons" ? links.filter((link) => !icons.includes(link)) : links;
+  return { icons, rows };
+}
 
 export const MAX_BANNER_TEXT_LENGTH = 60;
 

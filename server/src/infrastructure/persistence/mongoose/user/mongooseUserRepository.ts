@@ -118,6 +118,9 @@ export default class MongooseUserRepository implements UserRepository {
         };
 
     }
+    async delete(id: string): Promise<void> {
+        await UserModel.deleteOne({ id });
+    }
     async findByUsername(username: string): Promise<User | null> {
         const user = await UserModel.findOne({ username });
 

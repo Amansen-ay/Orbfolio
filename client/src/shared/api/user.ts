@@ -61,3 +61,50 @@ export async function uploadBanner(file: File): Promise<string> {
 
     return response.data.url;
 }
+
+export type ProfileFields = {
+    displayName?: string;
+    username?: string;
+    bio?: string;
+    country?: string;
+    state?: string;
+    /** UTC midnight of the birthday, so the stored day doesn't shift with time zones. */
+    dateOfBirth?: string;
+};
+
+/** Save profile text fields. Only the fields given are changed. */
+export async function updateProfile(fields: ProfileFields) {
+    const token = localStorage.getItem("token");
+    const response = await api.patch("/users/me", fields, {
+        headers: { Authorization: `Bearer ${token}` },
+    });
+    return response.data;
+}
+
+/** Replace the profile photo. The server accepts JPEG, PNG, WebP or GIF up to 5 MB. */
+export async function uploadAvatar(file: File) {
+    const token = localStorage.getItem("token");
+    const formData = new FormData();
+    formData.append("avatar", file);
+    const response = await api.patch("/users/me", formData, {
+        headers: { Authorization: `Bearer ${token}` },
+    });
+    return response.data;
+}
+
+/** Change the sign-in password. The server checks the current one first. */
+export async function changePassword(currentPassword: string, newPassword: string) {
+    const token = localStorage.getItem("token");
+    await api.patch("/users/me/password", { currentPassword, newPassword }, {
+        headers: { Authorization: `Bearer ${token}` },
+    });
+}
+
+/** Permanently delete the account, its links and its page stats. */
+export async function deleteAccount(password: string) {
+    const token = localStorage.getItem("token");
+    await api.delete("/users/me", {
+        data: { password },
+        headers: { Authorization: `Bearer ${token}` },
+    });
+}

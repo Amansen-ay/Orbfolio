@@ -1,15 +1,16 @@
 import { Link2 } from "lucide-react";
-import type { PublicLink, PublicProfile } from "@/shared/api/publicProfile";
+import type { PublicProfile } from "@/shared/api/publicProfile";
+import { PageFlow, SurfaceLinks } from "@/shared/ui/PageBlocks";
 import { getPreviewIcon } from "@/widgets/DashboardContent/ui/previewIcon";
 import {
   MARBLE_INK,
   PHOTO_TEXT_SHADOW,
   hasLightText,
   photoBackground,
-  photoButton,
   photoShade,
   type PhotoVariant,
 } from "@/shared/config/photoTemplates";
+import { socialStyle, splitSocials } from "@/shared/config/appearanceOptions";
 import { isSocialLink, safeHref } from "../linkUtils";
 import { ProfileFooter, ProfileTopBar } from "./ProfileChrome";
 
@@ -22,26 +23,6 @@ type PhotoProfileLayoutProps = {
 
 const ACCENT = "var(--pp-accent)";
 
-function LinkButton({ link, variant, index }: { link: PublicLink; variant: PhotoVariant; index: number }) {
-  const look = photoButton(variant, index, ACCENT);
-  const weight =
-    variant === "boutique" ? "font-semibold uppercase tracking-[0.16em] text-xs" : variant === "backdrop" ? "font-medium" : "font-semibold";
-  return (
-    <a
-      href={safeHref(link.url)}
-      target="_blank"
-      rel="noopener noreferrer"
-      className={`fade-up relative flex h-14 items-center justify-center px-14 text-sm transition-all duration-200 hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/50 ${weight}`}
-      style={{ ...look.style, borderRadius: `var(--pp-btn-radius, ${look.radius})`, textShadow: "none", animationDelay: `${120 + index * 50}ms` }}
-    >
-      {variant !== "boutique" && (
-        <span className="absolute left-5 opacity-90 [&_svg]:h-[18px] [&_svg]:w-[18px]">{getPreviewIcon(link.url)}</span>
-      )}
-      <span className="truncate">{link.title}</span>
-    </a>
-  );
-}
-
 /**
  * Photo-style templates: Backdrop and Sunlit (photo behind the page), Boutique (slanted cover photo,
  * serif name, alternating buttons) and Marble (marbled color with a welcome greeting).
@@ -49,8 +30,7 @@ function LinkButton({ link, variant, index }: { link: PublicLink; variant: Photo
 export function PhotoProfileLayout({ profile, name, variant, desktop }: PhotoProfileLayoutProps) {
   const options = profile.appearance?.options ?? {};
   const links = profile.links.filter((link) => safeHref(link.url));
-  const socialLinks = options.showSocials === false ? [] : links.filter((link) => isSocialLink(link.url)).slice(0, 6);
-  const buttonLinks = links.filter((link) => !socialLinks.includes(link));
+  const { icons: socialLinks, rows: buttonLinks } = splitSocials(links, (link) => isSocialLink(link.url), socialStyle(options));
   const isBoutique = variant === "boutique";
   const isMarble = variant === "marble";
   const lightText = hasLightText(variant);
@@ -58,7 +38,7 @@ export function PhotoProfileLayout({ profile, name, variant, desktop }: PhotoPro
   const firstName = name.split(" ")[0];
 
   return (
-    <div className="relative min-h-dvh overflow-hidden" style={isBoutique ? { backgroundColor: "var(--pp-bg)" } : undefined}>
+    <div className="relative min-h-[var(--pp-vh,100dvh)] overflow-hidden" style={isBoutique ? { backgroundColor: "var(--pp-bg)" } : undefined}>
       {/* Background: the whole page stays put while you scroll; Boutique gets a slanted cover */}
       {isBoutique ? (
         <div
@@ -74,23 +54,23 @@ export function PhotoProfileLayout({ profile, name, variant, desktop }: PhotoPro
       )}
 
       <div
-        className={`relative mx-auto flex min-h-dvh flex-col px-5 ${variant === "backdrop" ? "max-w-md" : "max-w-xl"}`}
+        className={`relative mx-auto flex min-h-[var(--pp-vh,100dvh)] flex-col px-4 ${desktop ? "max-w-[612px]" : "max-w-xl"}`}
         style={{ color: ink, textShadow: lightText ? PHOTO_TEXT_SHADOW : undefined }}
       >
         <ProfileTopBar profile={profile} name={name} tone={lightText ? "dark" : "light"} />
 
-        <main className={`flex flex-1 flex-col items-center pb-12 text-center ${isBoutique ? (desktop ? "pt-32" : "pt-24") : desktop ? "pt-10" : "pt-8"}`}>
+        <main className={`flex flex-1 flex-col items-center pb-4 text-center ${isBoutique ? (desktop ? "pt-32" : "pt-24") : desktop ? "pt-10" : "pt-8"}`}>
           {/* Photo */}
           <div
             className={`fade-up overflow-hidden rounded-[var(--pp-avatar-radius,9999px)] shadow-xl ${
-              isBoutique ? "h-32 w-32 ring-[6px] ring-(--pp-bg)" : isMarble ? "h-28 w-28 ring-4 ring-white/90" : "h-28 w-28 ring-4"
+              isBoutique ? "h-24 w-24 ring-[6px] ring-(--pp-bg)" : isMarble ? "h-24 w-24 ring-4 ring-white/90" : "h-24 w-24 ring-4"
             }`}
             style={lightText ? { ["--tw-ring-color" as string]: "color-mix(in srgb, var(--pp-accent) 55%, #ffffff)" } : undefined}
           >
             {profile.avatar ? (
               <img src={profile.avatar} alt={name} className="h-full w-full object-cover" />
             ) : (
-              <div className="flex h-full w-full items-center justify-center bg-(--pp-accent) text-4xl font-black text-white">
+              <div className="flex h-full w-full items-center justify-center bg-(--pp-accent) text-4xl font-black text-(--pp-on-accent)">
                 {name.charAt(0).toUpperCase()}
               </div>
             )}
@@ -106,47 +86,52 @@ export function PhotoProfileLayout({ profile, name, variant, desktop }: PhotoPro
                 </span>{" "}
                 site
               </p>
-              <h1 className="fade-up mt-2 text-3xl font-black tracking-[-0.02em]" style={{ animationDelay: "70ms" }}>
+              <h1 className="fade-up mt-2 text-[22px] font-bold leading-7 tracking-[-0.01em]" style={{ animationDelay: "70ms" }}>
                 See what I'm up to
               </h1>
             </>
           ) : isBoutique ? (
             <>
               <h1
-                className="fade-up mt-5 break-words text-5xl leading-tight text-(--pp-heading)"
+                className="fade-up mt-5 break-words text-[22px] font-bold leading-7 text-(--pp-heading)"
                 style={{ animationDelay: "50ms", fontFamily: options.font ? undefined : '"Playfair Display", Georgia, serif' }}
               >
                 {name}
               </h1>
               {profile.username && (
-                <p className="fade-up mt-1 text-[11px] font-semibold uppercase tracking-[0.3em] text-(--pp-text)" style={{ animationDelay: "70ms" }}>
+                <p className="fade-up mt-1 text-[11px] font-semibold uppercase tracking-[0.3em] text-[color-mix(in_srgb,var(--pp-heading)_78%,var(--pp-text))]" style={{ animationDelay: "70ms" }}>
                   @{profile.username}
                 </p>
               )}
             </>
           ) : (
-            <h1 className="fade-up mt-5 break-words text-2xl font-semibold tracking-[-0.01em]" style={{ animationDelay: "50ms" }}>
+            <h1 className="fade-up mt-5 break-words text-[22px] font-bold leading-7 tracking-[-0.01em]" style={{ animationDelay: "50ms" }}>
               {name}
             </h1>
           )}
 
           {profile.bio && (
             <p
-              className={`fade-up mt-2 max-w-sm whitespace-pre-line break-words leading-7 ${isBoutique ? "text-(--pp-text)" : ""}`}
-              style={{ animationDelay: "90ms", opacity: isBoutique ? undefined : lightText ? 0.92 : 0.7 }}
+              className="fade-up mt-2 line-clamp-2 max-w-md whitespace-pre-line break-words text-[15px] leading-6"
+              style={{ animationDelay: "90ms", color: isBoutique ? "color-mix(in srgb, var(--pp-heading) 78%, var(--pp-text))" : undefined, opacity: lightText || isBoutique ? undefined : 0.85 }}
             >
               {profile.bio}
             </p>
           )}
 
           {/* Links */}
-          <div className="mt-8 flex w-full flex-col gap-3.5">
-            {buttonLinks.map((link, index) => (
-              <LinkButton key={link.id} link={link} variant={variant} index={index} />
-            ))}
+          <div className="mt-7 w-full">
+            <PageFlow
+              template={variant}
+              links={buttonLinks}
+              allLinks={profile.links}
+              blocks={profile.blocks}
+              linkIcon={getPreviewIcon}
+              renderLinks={(run, start) => <SurfaceLinks links={run} start={start} linkIcon={getPreviewIcon} />}
+            />
           </div>
 
-          {links.length === 0 && (
+          {links.length === 0 && profile.blocks.length === 0 && (
             <div className={`fade-up mt-2 flex flex-col items-center gap-2 ${isBoutique ? "text-(--pp-text)" : ""}`}>
               <Link2 size={22} />
               <p className="font-semibold">No links yet. Check back soon!</p>

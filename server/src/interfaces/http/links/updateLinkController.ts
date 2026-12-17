@@ -14,7 +14,11 @@ const UpdateLinkController = async (req: Request<UpdateLinkParams>, res: Respons
             id : req.params.id,
             title: req.body.title,
             url: req.body.url,
-            isActive: req.body.isActive
+            isActive: req.body.isActive,
+            layout: req.body.layout,
+            thumbnail: req.body.thumbnail,
+            size: req.body.size,
+            highlight: req.body.highlight,
         });
 
         res.json(updatedLink)

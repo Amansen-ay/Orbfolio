@@ -1,3 +1,4 @@
+import { socialStyle, splitSocials } from "@/shared/config/appearanceOptions";
 import type { ResolvedProfile } from "../model/previewProfile";
 import { PreviewAvatar } from "./PreviewAvatar";
 import type { AppearanceColors } from "./TemplatePreviewPhone";
@@ -22,8 +23,6 @@ type PhotoPreviewBodyProps = {
   options?: AppearanceOptions;
 };
 
-const BUTTON_COUNT: Record<PreviewSize, number> = { sm: 3, lg: 4, desktop: 4 };
-
 const SIZES = {
   sm: { pad: "px-4 pt-5 pb-2", column: "w-full", avatar: "h-10 w-10", name: "text-[11px]", sub: "text-[7px]", button: "h-6 text-[8px] px-2", icon: 8, gap: "gap-1.5", social: 9, cover: "h-[86px]" },
   lg: { pad: "px-5 pt-9 pb-3", column: "w-full", avatar: "h-16 w-16", name: "text-[15px]", sub: "text-[10px]", button: "h-9 text-[11px] px-3", icon: 12, gap: "gap-2", social: 14, cover: "h-[130px]" },
@@ -37,8 +36,7 @@ const SIZES = {
 export function PhotoPreviewBody({ variant, colors, data, size, options = {} }: PhotoPreviewBodyProps) {
   const s = SIZES[size];
   const isSmall = size === "sm";
-  const socialLinks = options.showSocials === false ? [] : data.links.filter((link) => link.social).slice(0, 5);
-  const buttons = data.links.filter((link) => !socialLinks.includes(link)).slice(0, BUTTON_COUNT[size]);
+  const { icons: socialLinks, rows: buttons } = splitSocials(data.links, (link) => Boolean(link.social), socialStyle(options), 99);
   const isBoutique = variant === "boutique";
   const isMarble = variant === "marble";
   const lightText = hasLightText(variant);
@@ -46,7 +44,7 @@ export function PhotoPreviewBody({ variant, colors, data, size, options = {} }: 
   const firstName = data.name.split(" ")[0];
 
   return (
-    <div className="relative flex h-full flex-col overflow-hidden text-center" style={isBoutique ? { backgroundColor: colors.background } : undefined}>
+    <div className="relative flex min-h-full flex-col overflow-hidden text-center" style={isBoutique ? { backgroundColor: colors.background } : undefined}>
       {/* Background: the whole page, or Boutique's slanted cover */}
       {isBoutique ? (
         <div
@@ -62,7 +60,7 @@ export function PhotoPreviewBody({ variant, colors, data, size, options = {} }: 
       )}
 
       <div
-        className={`relative flex h-full flex-col ${isBoutique ? (isSmall ? "px-4 pt-12 pb-2" : size === "lg" ? "px-5 pt-[78px] pb-3" : "px-6 pt-14 pb-2") : s.pad}`}
+        className={`relative flex min-h-full flex-1 flex-col ${isBoutique ? (isSmall ? "px-4 pt-12 pb-2" : size === "lg" ? "px-5 pt-[78px] pb-3" : "px-6 pt-14 pb-2") : s.pad}`}
         style={{ color: ink, textShadow: lightText ? PHOTO_TEXT_SHADOW : undefined }}
       >
         <div className={`flex flex-col items-center ${s.column}`}>
@@ -127,7 +125,7 @@ export function PhotoPreviewBody({ variant, colors, data, size, options = {} }: 
           </div>
 
           {socialLinks.length > 0 && (
-            <div className={`flex justify-center ${isSmall ? "mt-2.5 gap-2" : "mt-4 gap-3.5"}`}>
+            <div className={`flex flex-wrap justify-center ${isSmall ? "mt-2.5 gap-2" : "mt-4 gap-3.5"}`}>
               {socialLinks.map(({ icon: Icon, label }, index) =>
                 isBoutique ? (
                   <span

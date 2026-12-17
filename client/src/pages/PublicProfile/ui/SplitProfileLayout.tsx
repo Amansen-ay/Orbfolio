@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, Link2, MapPin } from "lucide-react";
+import { PageFlow } from "@/shared/ui/PageBlocks";
 import type { PublicProfile } from "@/shared/api/publicProfile";
 import { publicProfileUrl } from "@/shared/config/site";
 import { ProfileAvatar } from "./ProfileAvatar";
@@ -7,6 +8,7 @@ import { ProfileLinkList } from "./ProfileLinkList";
 import { ShareButton } from "./ShareButton";
 import { OrbitBanner } from "@/shared/ui/OrbitBanner";
 import { getPreviewIcon } from "@/widgets/DashboardContent/ui/previewIcon";
+import { socialStyle, splitSocials } from "@/shared/config/appearanceOptions";
 import { isSocialLink, safeHref } from "../linkUtils";
 
 type SplitProfileLayoutProps = {
@@ -21,16 +23,22 @@ type SplitProfileLayoutProps = {
 export function SplitProfileLayout({ profile, name }: SplitProfileLayoutProps) {
   const location = [profile.state, profile.country].filter(Boolean).join(", ");
   const linkCount = profile.links.length;
+  // The label sits over links and blocks alike: count only links when that's all there is, else every item.
+  const itemCount = linkCount + profile.blocks.filter((block) => block.type !== "header").length;
+  const countLabel = profile.blocks.length > 0 ? "On this page" : "Links";
+  const shownCount = profile.blocks.length > 0 ? itemCount : linkCount;
   const options = profile.appearance?.options ?? {};
-  const socialLinks =
-    options.showSocials === false
-      ? []
-      : profile.links.filter((link) => safeHref(link.url) && isSocialLink(link.url)).slice(0, 6);
+  // Split shows social links both ways by default: icons by the name and cards in the grid.
+  const { icons: socialLinks, rows: gridLinks } = splitSocials(
+    profile.links,
+    (link) => Boolean(safeHref(link.url)) && isSocialLink(link.url),
+    socialStyle(options, "both")
+  );
 
   return (
-    <div className="flex min-h-dvh">
+    <div className="flex min-h-[var(--pp-vh,100dvh)]">
       {/* Profile panel */}
-      <aside className="sticky top-0 flex h-dvh w-[400px] shrink-0 flex-col border-r border-(--pp-border) bg-(--pp-accent-soft) px-10 py-8 xl:w-[440px]">
+      <aside className="sticky top-0 flex h-[var(--pp-vh,100dvh)] w-[400px] shrink-0 flex-col border-r border-(--pp-border) bg-(--pp-accent-soft) px-10 py-8 xl:w-[440px]">
         <div className="flex items-center justify-between">
           <Link to="/" className="text-xl font-black tracking-tight text-(--pp-heading)">
             Orb<span className="text-(--pp-accent)">folio</span>
@@ -51,7 +59,7 @@ export function SplitProfileLayout({ profile, name }: SplitProfileLayoutProps) {
           </h1>
 
           {profile.username && (
-            <p className="fade-up mt-2 text-sm font-semibold text-(--pp-username)" style={{ animationDelay: "80ms" }}>
+            <p className="fade-up mt-2 text-sm font-semibold text-(--pp-username-on-bg)" style={{ animationDelay: "80ms" }}>
               @{profile.username}
             </p>
           )}
@@ -85,7 +93,7 @@ export function SplitProfileLayout({ profile, name }: SplitProfileLayoutProps) {
                   rel="noopener noreferrer"
                   aria-label={link.title}
                   title={link.title}
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-(--pp-border) bg-(--pp-surface) text-(--pp-username) transition hover:-translate-y-0.5 hover:border-(--pp-accent)/50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-(--pp-accent)/25 [&_svg]:h-4 [&_svg]:w-4"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-(--pp-border) bg-(--pp-surface) text-(--pp-username-on-bg) transition hover:-translate-y-0.5 hover:border-(--pp-accent)/50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-(--pp-accent)/25 [&_svg]:h-4 [&_svg]:w-4"
                 >
                   {getPreviewIcon(link.url)}
                 </a>
@@ -133,12 +141,18 @@ export function SplitProfileLayout({ profile, name }: SplitProfileLayoutProps) {
 
           <p className="fade-up flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-(--pp-text)">
             <span className="h-1.5 w-1.5 rounded-full bg-(--pp-accent) shadow-[0_0_8px_var(--pp-accent)]" />
-            Links{linkCount > 0 && <span className="text-(--pp-accent)">· {linkCount}</span>}
+            {countLabel}{shownCount > 0 && <span className="text-(--pp-accent)">· {shownCount}</span>}
           </p>
 
           <div className="mt-6">
-            {linkCount > 0 ? (
-              <ProfileLinkList links={profile.links} variant="grid" />
+            {linkCount > 0 || profile.blocks.length > 0 ? (
+              <PageFlow
+                template="split"
+                links={gridLinks}
+                blocks={profile.blocks}
+                linkIcon={getPreviewIcon}
+                renderLinks={(run, start) => <ProfileLinkList links={run} start={start} variant="grid" />}
+              />
             ) : (
               <div className="fade-up flex flex-col items-center rounded-2xl border border-dashed border-(--pp-border) bg-(--pp-surface) px-6 py-16 text-center">
                 <span className="flex h-12 w-12 items-center justify-center rounded-full bg-(--pp-accent-soft) text-(--pp-accent)">
@@ -149,6 +163,7 @@ export function SplitProfileLayout({ profile, name }: SplitProfileLayoutProps) {
               </div>
             )}
           </div>
+
         </div>
       </main>
     </div>

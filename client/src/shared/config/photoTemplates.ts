@@ -119,34 +119,45 @@ export function photoShade(variant: PhotoVariant, options: AppearanceOptions = {
 /** Text shadow that keeps white text readable over a busy photo. */
 export const PHOTO_TEXT_SHADOW = "0 1px 10px rgba(0,0,0,0.35)";
 
-/** Each template's link button: colors and default corner radius. Boutique alternates light and dark. */
-export function photoButton(variant: PhotoVariant, index: number, accent: string): { style: CSSProperties; radius: string } {
+/**
+ * Each template's link button, the same surface its blocks use (see TEMPLATE_BLOCKS).
+ * Backdrop gets a beige card with dark text, Sunlit frosted dark glass with white text, Boutique a light accent tint and Marble white glass, both with dark text.
+ * `index` is unused now that no template alternates button colors; kept so callers stay the same.
+ */
+export function photoButton(variant: PhotoVariant, _index: number, accent: string): { style: CSSProperties; radius: string } {
   switch (variant) {
     case "backdrop":
-      // Soft, light version of the accent (peach for orange), solid so it reads on any photo.
       return {
-        style: { backgroundColor: `color-mix(in srgb, ${accent} 55%, #ffffff)`, color: "#ffffff" },
-        radius: "3px",
+        style: {
+          backgroundColor: "rgba(239,228,210,0.96)",
+          color: "#14110F",
+          border: "1px solid rgba(255,255,255,0.6)",
+          boxShadow: "0 8px 24px rgba(0,0,0,0.18)",
+        },
+        radius: "0.75rem",
       };
     case "sunlit":
       return {
-        style: { backgroundColor: "#ffffff", color: "#18181b", boxShadow: "0 6px 18px rgba(0,0,0,0.14)" },
-        radius: "9999px",
+        style: {
+          backgroundColor: "rgba(16,16,16,0.72)",
+          color: "#ffffff",
+          border: "1px solid rgba(255,255,255,0.14)",
+          backdropFilter: "blur(14px)",
+        },
+        radius: "1.25rem",
       };
     case "marble":
       return {
         style: {
-          backgroundColor: "rgba(255,255,255,0.55)",
+          backgroundColor: "rgba(255,255,255,0.7)",
           color: MARBLE_INK,
-          border: "1px solid rgba(255,255,255,0.85)",
+          border: "1px solid rgba(255,255,255,0.9)",
           boxShadow: "0 6px 20px rgba(76,29,149,0.08)",
           backdropFilter: "blur(10px)",
         },
         radius: "0.75rem",
       };
     default:
-      return index % 2 === 0
-        ? { style: { backgroundColor: `color-mix(in srgb, ${accent} 16%, #f4f4f5)`, color: "#18181b" }, radius: "9999px" }
-        : { style: { backgroundColor: "#111111", color: "#ffffff" }, radius: "9999px" };
+      return { style: { backgroundColor: `color-mix(in srgb, ${accent} 14%, #f6f5f4)`, color: "#14110F" }, radius: "1.25rem" };
   }
 }

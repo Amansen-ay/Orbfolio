@@ -9,6 +9,7 @@ import {
 } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
 import { Globe } from "lucide-react";
+import { SiteFavicon } from "@/shared/ui/SiteFavicon";
 
 const VISUALS_BY_HOSTNAME: { match: string; icon: JSX.Element; background: string }[] = [
   { match: "github.com", icon: <FaGithub />, background: "bg-zinc-100" },
@@ -26,7 +27,7 @@ export function getLinkVisual(url: string): { icon: JSX.Element; background: str
   try {
     const hostname = new URL(url).hostname.replace(/^www\./, "");
     const match = VISUALS_BY_HOSTNAME.find((entry) => hostname === entry.match || hostname.endsWith(`.${entry.match}`));
-    return match ?? { icon: <Globe />, background: "bg-orange-100" };
+    return match ?? { icon: <SiteFavicon key={hostname} url={url} size={20} />, background: "bg-white ring-1 ring-zinc-200" };
   } catch {
     return { icon: <Globe />, background: "bg-orange-100" };
   }

@@ -1,8 +1,5 @@
-import {
-  GripVertical,
-  Pencil,
-  Trash2,
-} from "lucide-react";
+import type { ReactNode } from "react";
+import { GripVertical, Pencil, Trash2 } from "lucide-react";
 import type { DragHandleProps } from "@/shared/ui/SortableList";
 
 type LinkItemProps = {
@@ -10,7 +7,7 @@ type LinkItemProps = {
     id: string;
     title: string;
     url: string;
-    icon: string;
+    icon: ReactNode;
     enabled: boolean;
   };
   onToggle: () => void;
@@ -22,155 +19,75 @@ type LinkItemProps = {
   isDragging?: boolean;
 };
 
+function displayUrl(url: string) {
+  if (url.startsWith("mailto:")) return url.slice(7);
+  return url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+}
+
+/** One row of the dashboard's link list: drag handle, icon, title and URL, on/off switch, edit and delete. */
 export function LinkItem({ link, onToggle, onEdit, onDelete, isToggling, isDeleting, dragHandleProps, isDragging }: LinkItemProps) {
   return (
     <div
-      className={`
-        flex
-        items-center
-        justify-between
-        rounded-lg
-        border
-        border-zinc-200
-        bg-white
-        px-3
-        py-2
-        transition-all
-        duration-200
-        hover:border-orange-200
-        hover:shadow-sm
-        ${isDragging ? "border-orange-300 shadow-lg ring-2 ring-orange-100" : ""}
-      `}
+      className={`group flex items-center gap-3 bg-white px-3 py-2.5 transition-colors hover:bg-zinc-50 ${
+        isDragging ? "relative z-10 rounded-lg shadow-lg ring-1 ring-zinc-200" : ""
+      } ${isDeleting ? "opacity-50" : ""}`}
     >
-      {/* Left */}
+      <button
+        type="button"
+        aria-label={`Drag to reorder ${link.title}`}
+        {...dragHandleProps}
+        className={`touch-none rounded p-0.5 text-zinc-300 transition-colors hover:text-zinc-600 ${isDragging ? "cursor-grabbing" : "cursor-grab"}`}
+      >
+        <GripVertical size={16} />
+      </button>
 
-      <div className="flex items-center gap-4">
+      <span
+        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-white ${
+          link.enabled ? "text-zinc-700" : "text-zinc-400"
+        }`}
+      >
+        {link.icon}
+      </span>
 
-        {/* Drag */}
-
-        <button
-          type="button"
-          aria-label={`Drag to reorder ${link.title}`}
-          {...dragHandleProps}
-          className={`touch-none rounded-md p-0.5 text-zinc-400 transition hover:text-orange-500 ${
-            isDragging ? "cursor-grabbing" : "cursor-grab"
-          }`}
-        >
-          <GripVertical size={18} />
-        </button>
-
-        {/* Icon */}
-
-        <div
-          className="
-            flex
-            h-10
-            w-10
-            items-center
-            justify-center
-            rounded-xl
-            bg-zinc-100
-            text-lg
-            font-semibold
-          "
-        >
-          {link.icon}
-        </div>
-
-        {/* Info */}
-
-        <div>
-
-          <h3 className="font-semibold text-zinc-900">
-            {link.title}
-          </h3>
-
-          <p className="text-sm text-zinc-500">
-            {link.url}
-          </p>
-
-        </div>
-
+      <div className="min-w-0 flex-1">
+        <p className={`truncate text-sm font-medium ${link.enabled ? "text-zinc-900" : "text-zinc-500"}`}>{link.title}</p>
+        <p className="truncate text-xs text-zinc-500">{displayUrl(link.url)}</p>
       </div>
 
-      {/* Right */}
+      {!link.enabled && <span className="hidden rounded bg-zinc-100 px-1.5 py-0.5 text-[11px] font-medium text-zinc-500 sm:inline">Hidden</span>}
 
-      <div className="flex items-center gap-3">
+      <button
+        type="button"
+        role="switch"
+        aria-checked={link.enabled}
+        aria-label={`Show ${link.title} on your page`}
+        onClick={onToggle}
+        disabled={isToggling}
+        className={`relative h-5 w-9 shrink-0 rounded-full transition-colors disabled:opacity-60 ${link.enabled ? "bg-orange-500" : "bg-zinc-200"}`}
+      >
+        <span
+          className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow-sm transition-[left] ${link.enabled ? "left-[18px]" : "left-0.5"}`}
+        />
+      </button>
 
-        {/* Toggle */}
-
-        <button
-          type="button"
-          onClick={onToggle}
-          disabled={isToggling}
-          className={`
-            relative
-            h-6
-            w-11
-            rounded-full
-            transition
-            disabled:opacity-60
-            ${
-              link.enabled
-                ? "bg-orange-500"
-                : "bg-zinc-300"
-            }
-          `}
-        >
-          <span
-            className={`
-              absolute
-              top-0.5
-              h-5
-              w-5
-              rounded-full
-              bg-white
-              transition
-              ${
-                link.enabled
-                  ? "left-[22px]"
-                  : "left-0.5"
-              }
-            `}
-          />
-        </button>
-
-        {/* Edit */}
-
+      <div className="flex shrink-0 items-center">
         <button
           type="button"
           onClick={onEdit}
-          className="
-            rounded-lg
-            p-2
-            text-zinc-500
-            transition
-            hover:bg-orange-50
-            hover:text-orange-500
-          "
+          aria-label={`Edit ${link.title}`}
+          className="flex h-8 w-8 items-center justify-center rounded-md text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-700"
         >
-          <Pencil size={18} />
+          <Pencil size={15} />
         </button>
-
-        {/* Delete */}
-
         <button
           type="button"
           onClick={onDelete}
           disabled={isDeleting}
-          className="
-            rounded-lg
-            p-2
-            text-zinc-500
-            transition
-            hover:bg-red-50
-            hover:text-red-500
-            disabled:opacity-60
-          "
+          aria-label={`Delete ${link.title}`}
+          className="flex h-8 w-8 items-center justify-center rounded-md text-zinc-400 transition-colors hover:bg-red-50 hover:text-red-600 disabled:opacity-60"
         >
-          <Trash2 size={18} />
+          <Trash2 size={15} />
         </button>
-
       </div>
     </div>
   );

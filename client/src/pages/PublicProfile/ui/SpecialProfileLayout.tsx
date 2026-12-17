@@ -1,8 +1,10 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, ChevronRight, Link2, MapPin } from "lucide-react";
+import { PageFlow } from "@/shared/ui/PageBlocks";
 import type { PublicProfile } from "@/shared/api/publicProfile";
 import { publicProfileUrl } from "@/shared/config/site";
 import { getPreviewIcon } from "@/widgets/DashboardContent/ui/previewIcon";
+import { socialStyle, splitSocials } from "@/shared/config/appearanceOptions";
 import { displayHost, isSocialLink, safeHref } from "../linkUtils";
 import { ProfileAvatar } from "./ProfileAvatar";
 import { ShareButton } from "./ShareButton";
@@ -12,7 +14,8 @@ type SpecialProfileLayoutProps = {
   name: string;
 };
 
-const MAX_SOCIAL_ICONS = 6;
+/** Plenty for a row or two; the rest stay in the link list below. */
+const MAX_SOCIAL_ICONS = 10;
 
 /** Header looks from Customize > Design: the card colors and the text color on top of it. */
 const HEADER_STYLES = {
@@ -30,12 +33,12 @@ export function SpecialProfileLayout({ profile, name }: SpecialProfileLayoutProp
   const location = [profile.state, profile.country].filter(Boolean).join(", ");
   const links = profile.links.filter((link) => safeHref(link.url));
   const options = profile.appearance?.options ?? {};
-  const socialLinks =
-    options.showSocials === false ? [] : links.filter((link) => isSocialLink(link.url)).slice(0, MAX_SOCIAL_ICONS);
+  // Special shows social links both ways by default: icons under the header and rows in the list.
+  const { icons: socialLinks, rows: listLinks } = splitSocials(links, (link) => isSocialLink(link.url), socialStyle(options, "both"), MAX_SOCIAL_ICONS);
   const header = HEADER_STYLES[options.headerStyle ?? "gradient"];
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-xl flex-col px-5">
+    <div className="mx-auto flex min-h-[var(--pp-vh,100dvh)] max-w-[620px] flex-col px-5">
       {/* Top bar */}
       <header className="flex items-center justify-between py-5">
         <Link to="/" className="text-xl font-black tracking-tight text-(--pp-heading)">
@@ -76,7 +79,7 @@ export function SpecialProfileLayout({ profile, name }: SpecialProfileLayoutProp
 
         {/* Social icons, overlapping the header's bottom edge */}
         {socialLinks.length > 0 ? (
-          <div className="relative -mt-6 flex justify-center gap-2.5">
+          <div className="relative -mt-6 flex flex-wrap justify-center gap-2.5 px-4">
             {socialLinks.map((link, index) => (
               <a
                 key={link.id}
@@ -85,7 +88,7 @@ export function SpecialProfileLayout({ profile, name }: SpecialProfileLayoutProp
                 rel="noopener noreferrer"
                 aria-label={link.title}
                 title={link.title}
-                className="fade-up flex h-12 w-12 items-center justify-center rounded-full border border-(--pp-border) bg-(--pp-surface) text-(--pp-username) shadow-md transition hover:-translate-y-0.5 hover:border-(--pp-accent)/50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-(--pp-accent)/25 [&_svg]:h-[18px] [&_svg]:w-[18px]"
+                className="fade-up flex h-12 w-12 items-center justify-center rounded-full border border-(--pp-border) bg-(--pp-surface) text-(--pp-username-on-bg) shadow-md transition hover:-translate-y-0.5 hover:border-(--pp-accent)/50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-(--pp-accent)/25 [&_svg]:h-[18px] [&_svg]:w-[18px]"
                 style={{ animationDelay: `${80 + index * 40}ms` }}
               >
                 {getPreviewIcon(link.url)}
@@ -105,22 +108,30 @@ export function SpecialProfileLayout({ profile, name }: SpecialProfileLayoutProp
         </div>
 
         {/* Compact links */}
-        {links.length > 0 ? (
-          <ul className="mt-4 space-y-2.5">
-            {links.map((link, index) => (
-              <li key={link.id} className="fade-up" style={{ animationDelay: `${140 + index * 50}ms` }}>
+        {links.length > 0 || profile.blocks.length > 0 ? (
+          <div className="mt-4">
+          <PageFlow
+            template="special"
+            links={listLinks}
+            allLinks={profile.links}
+            blocks={profile.blocks}
+            linkIcon={getPreviewIcon}
+            renderLinks={(run, start) => (
+          <ul className="flex flex-col gap-(--pb-gap)">
+            {run.map((link, i) => (
+              <li key={link.id} className="fade-up" style={{ animationDelay: `${140 + (start + i) * 50}ms` }}>
                 <a
                   href={safeHref(link.url)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex h-14 items-center gap-3 rounded-[var(--pp-btn-radius,0.75rem)] border border-(--pp-border) bg-(--pp-surface) px-4 transition-all duration-200 hover:border-(--pp-accent)/50 hover:shadow-sm focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-(--pp-accent)/20"
+                  className={`pb-surface pp-press group flex min-h-14 items-center gap-3 px-4 py-2 ${link.highlight ? "pp-highlight" : ""} focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-(--pp-accent)/20`}
                 >
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-(--pp-accent-soft) text-(--pp-accent)">
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center text-(--pb-heading) [&_img]:!h-5 [&_img]:!w-5 [&_svg]:h-5 [&_svg]:w-5">
                     {getPreviewIcon(link.url)}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[15px] font-semibold text-(--pp-heading)">{link.title}</span>
-                    <span className="block truncate text-xs text-(--pp-text)">{displayHost(link.url)}</span>
+                    <span className="block truncate text-base font-semibold leading-6 text-(--pb-heading)">{link.title}</span>
+                    <span className="block truncate text-[13px] leading-5 text-(--pb-muted)">{displayHost(link.url)}</span>
                   </span>
                   <ChevronRight
                     size={18}
@@ -130,6 +141,9 @@ export function SpecialProfileLayout({ profile, name }: SpecialProfileLayoutProp
               </li>
             ))}
           </ul>
+            )}
+          />
+          </div>
         ) : (
           <div className="mt-4 flex flex-col items-center rounded-2xl border border-dashed border-(--pp-border) bg-(--pp-surface) px-6 py-10 text-center">
             <span className="flex h-12 w-12 items-center justify-center rounded-full bg-(--pp-accent-soft) text-(--pp-accent)">
@@ -139,6 +153,7 @@ export function SpecialProfileLayout({ profile, name }: SpecialProfileLayoutProp
             <p className="mt-1 text-sm text-(--pp-text)">{name.split(" ")[0]} hasn't added any links. Check back soon!</p>
           </div>
         )}
+
       </main>
 
       {/* Footer */}

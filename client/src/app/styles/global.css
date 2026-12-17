@@ -119,10 +119,29 @@
   animation: fadeUp 0.7s ease-out both;
 }
 
+/* Same entrance, but leaves no transform behind once it ends (fill "backwards", not "both"),
+   so fixed-position modals rendered inside still cover the whole screen. Stagger with animation-delay. */
+.fade-up-in {
+  animation: fadeUp 0.7s ease-out backwards;
+}
+
+/* Page entrance: each direct child fades up a little after the one before it. */
+.stagger-in > * {
+  animation: fadeUp 0.7s ease-out backwards;
+}
+.stagger-in > :nth-child(2) { animation-delay: 80ms; }
+.stagger-in > :nth-child(3) { animation-delay: 160ms; }
+.stagger-in > :nth-child(4) { animation-delay: 240ms; }
+.stagger-in > :nth-child(5) { animation-delay: 320ms; }
+.stagger-in > :nth-child(6) { animation-delay: 400ms; }
+.stagger-in > :nth-child(n + 7) { animation-delay: 480ms; }
+
 @media (prefers-reduced-motion: reduce) {
   .orbit-spin,
   .orbit-counter,
   .fade-up,
+  .fade-up-in,
+  .stagger-in > *,
   .float-slow,
   .float-medium,
   .float-fast {
@@ -174,6 +193,180 @@ html {
 @media (prefers-reduced-motion: reduce) {
   .page-enter,
   .sidebar-label-in {
+    animation: none;
+  }
+}
+
+/* Modals: the backdrop fades and the panel rises and scales in; the "-out" versions play on close. */
+@keyframes modalBackdropIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modalPanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.modal-backdrop-in {
+  animation: modalBackdropIn 0.2s ease-out both;
+}
+@keyframes modalBackdropOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+.modal-backdrop-out {
+  animation: modalBackdropOut 0.15s ease-in both;
+}
+.modal-panel-in {
+  animation: modalPanelIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes modalPanelOut {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+.modal-panel-out {
+  animation: modalPanelOut 0.15s ease-in both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-backdrop-in,
+  .modal-backdrop-out,
+  .modal-panel-in,
+  .modal-panel-out {
+    animation: none;
+  }
+}
+
+/*
+ * Page blocks: video, audio, image and text cards on public pages. Every value comes from the
+ * template's --pb-* tokens (see shared/config/templateBlocks.ts), so no block hardcodes a look.
+ */
+.pb-flow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pb-gap, 0.75rem);
+}
+.pb-flow > .pb-header-item:not(:first-child) {
+  margin-top: calc(var(--pb-header-space, 1.75rem) - var(--pb-gap, 0.75rem));
+}
+/* 10px under a section header, whatever the gap. */
+.pb-flow > .pb-header-item {
+  margin-bottom: calc(0.625rem - var(--pb-gap, 0.75rem));
+}
+/* The template's one block surface: link buttons, compact rows, text blocks and featured cards all use it.
+   (.pb-row is kept as a name for rows; it is the same surface.) */
+.pb-surface,
+.pb-row {
+  background: var(--pb-surface);
+  border: 1px solid var(--pb-border);
+  border-radius: var(--pb-radius);
+  box-shadow: var(--pb-shadow);
+  color: var(--pb-text);
+  text-shadow: none;
+  -webkit-backdrop-filter: blur(var(--pb-blur, 0px));
+  backdrop-filter: blur(var(--pb-blur, 0px));
+}
+/* A text link on a surface ("Read more"): the accent when it reads at 4.5:1 there, else the text color, underlined. */
+.pb-link {
+  color: var(--pb-link, currentColor);
+  text-decoration-line: var(--pb-link-line, underline);
+  text-underline-offset: 3px;
+}
+.pb-link:hover,
+.pb-link:focus-visible {
+  text-decoration-line: underline;
+}
+/* Space around a photo or player inside its card. */
+.pb-inset {
+  padding: var(--pb-inset, 0.75rem);
+}
+/* Media inside a card: rounded just inside the card's own corner. */
+.pb-media {
+  border-radius: max(0px, calc(var(--pb-radius) - var(--pb-inset, 0.75rem)));
+  overflow: hidden;
+}
+.pb-media-full {
+  border-radius: var(--pb-radius);
+  overflow: hidden;
+}
+.pb-range {
+  accent-color: var(--pp-accent);
+  height: 4px;
+  cursor: pointer;
+}
+.pb-carousel {
+  scrollbar-width: none;
+}
+.pb-carousel::-webkit-scrollbar {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pb-flow *,
+  .pb-surface,
+  .pb-row {
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Public page buttons, rows and cards: press to 0.98; on mouse devices, hover lifts 2px with a stronger shadow.
+   Uses the separate scale/translate properties so it combines with Tailwind's own transforms. */
+.pp-press {
+  transition:
+    scale 150ms ease,
+    translate 150ms ease,
+    box-shadow 150ms ease,
+    background-color 150ms ease,
+    filter 150ms ease;
+}
+.pp-press:active {
+  scale: 0.98;
+}
+@media (hover: hover) and (pointer: fine) {
+  .pp-press:hover {
+    translate: 0 -2px;
+    box-shadow: 0 10px 24px -8px rgba(15, 23, 42, 0.22), 0 2px 6px rgba(15, 23, 42, 0.06);
+  }
+}
+/* "Highlight" on a link: a soft accent ring pulses out every few seconds. One per page. */
+@keyframes pp-highlight-pulse {
+  0%, 72% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--pp-accent) 45%, transparent);
+  }
+  86% {
+    box-shadow: 0 0 0 10px color-mix(in srgb, var(--pp-accent) 0%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--pp-accent) 0%, transparent);
+  }
+}
+.pp-highlight {
+  animation: pp-highlight-pulse 3.2s ease-out 1.2s infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pp-press,
+  .pp-press:hover,
+  .pp-press:active {
+    transition: none;
+    translate: none;
+    scale: none;
+  }
+  .pp-highlight {
     animation: none;
   }
 }

@@ -1,8 +1,10 @@
+import { socialStyle, splitSocials } from "@/shared/config/appearanceOptions";
 import { ArrowUpRight, ChevronRight, MapPin } from "lucide-react";
-import { resolveProfile, withAlpha, type ResolvedProfile } from "../model/previewProfile";
+import { resolveProfile, withAlpha, type LinkSource, type ResolvedProfile } from "../model/previewProfile";
 import { PreviewAvatar } from "./PreviewAvatar";
 import { CenteredPreviewBody, type CenteredVariant } from "./CenteredPreviewBody";
 import { PhotoPreviewBody } from "./PhotoPreviewBody";
+import { EmptyLinksNotice } from "./EmptyLinksNotice";
 import type { PhotoVariant } from "@/shared/config/photoTemplates";
 import { optionStyleVars, type AppearanceOptions } from "@/shared/config/appearanceOptions";
 import { profileThemeStyle, themeFromAppearance } from "@/shared/config/profileTheme";
@@ -34,28 +36,40 @@ type TemplatePreviewPhoneProps = {
   profile?: PreviewProfile;
   /** Customize settings: font, shapes, what to show and template extras. */
   options?: AppearanceOptions;
+  /** Which links to show. "own" with none at all shows a "No links yet" note. */
+  links?: LinkSource;
 };
 
 const FRAME_SIZE: Record<PhoneSize, { width: number; border: number; radius: number }> = {
   sm: { width: 168, border: 4, radius: 28 },
-  lg: { width: 240, border: 5, radius: 38 },
+  lg: { width: 240, border: 6, radius: 40 },
 };
+
+/** Camera notch and side buttons, in px, for each size. */
+const HARDWARE: Record<PhoneSize, { island: { width: number; height: number; top: number }; button: number }> = {
+  sm: { island: { width: 42, height: 11, top: 4 }, button: 2 },
+  lg: { island: { width: 60, height: 15, top: 6 }, button: 3 },
+};
+
+/** Thin metal edge around the black bezel, plus a soft, natural drop shadow. */
+const FRAME_SHADOW =
+  "0 0 0 1px #52525b, 0 0 0 2px #18181b, 0 28px 50px -20px rgba(15,23,42,0.45), 0 10px 20px -10px rgba(15,23,42,0.25)";
 
 /** How many link rows each template has room for. */
 const LINK_SLOTS: Record<TemplateVariant, Record<PhoneSize, number>> = {
   default: { sm: 2, lg: 5 },
   special: { sm: 3, lg: 5 },
-  bento: { sm: 3, lg: 5 },
+  bento: { sm: 8, lg: 9 },
   editorial: { sm: 3, lg: 5 },
   soft: { sm: 3, lg: 4 },
   gradient: { sm: 3, lg: 4 },
   // These also show social links as icons, so they take more and split them up.
-  glass: { sm: 8, lg: 8 },
-  dusk: { sm: 8, lg: 8 },
-  backdrop: { sm: 8, lg: 8 },
-  sunlit: { sm: 8, lg: 8 },
-  boutique: { sm: 8, lg: 8 },
-  marble: { sm: 8, lg: 8 },
+  glass: { sm: 10, lg: 10 },
+  dusk: { sm: 10, lg: 10 },
+  backdrop: { sm: 10, lg: 10 },
+  sunlit: { sm: 10, lg: 10 },
+  boutique: { sm: 10, lg: 10 },
+  marble: { sm: 10, lg: 10 },
 };
 
 function centered(variant: CenteredVariant) {
@@ -85,27 +99,56 @@ const BODIES: Record<TemplateVariant, (props: BodyProps) => React.JSX.Element> =
   marble: photo("marble"),
 };
 
-export function TemplatePreviewPhone({ template, colors, size = "lg", profile, options = {} }: TemplatePreviewPhoneProps) {
+export function TemplatePreviewPhone({ template, colors, size = "lg", profile, options = {}, links = "mixed" }: TemplatePreviewPhoneProps) {
   const { width, border, radius } = FRAME_SIZE[size];
   const isSmall = size === "sm";
-  const data = resolveProfile(profile, LINK_SLOTS[template][size], options);
+  const data = resolveProfile(profile, LINK_SLOTS[template][size], options, links);
   const Body = BODIES[template];
 
+  const { island, button } = HARDWARE[size];
+  const sideButton = (side: "left" | "right", top: string, height: string) => (
+    <span
+      aria-hidden
+      className="absolute rounded-full bg-zinc-700"
+      style={{ [side]: -(button + 1), top, height, width: button }}
+    />
+  );
+
   return (
-    <div
-      className="relative aspect-[9/19] overflow-hidden shadow-lg"
-      style={{
-        width,
-        borderWidth: border,
-        borderStyle: "solid",
-        borderColor: "#18181b",
-        borderRadius: radius,
-        backgroundColor: colors.background,
-        ...profileThemeStyle(themeFromAppearance(colors)),
-        ...optionStyleVars(options),
-      }}
-    >
-      <Body colors={colors} isSmall={isSmall} data={data} options={options} />
+    <div className="relative" style={{ width }}>
+      {/* Side buttons: action and volume on the left, power on the right */}
+      {sideButton("left", "15%", "4%")}
+      {sideButton("left", "22%", "7%")}
+      {sideButton("left", "31%", "7%")}
+      {sideButton("right", "25%", "11%")}
+
+      <div
+        className="relative aspect-[9/19] overflow-hidden"
+        style={{
+          width,
+          borderWidth: border,
+          borderStyle: "solid",
+          borderColor: "#0a0a0b",
+          borderRadius: radius,
+          boxShadow: FRAME_SHADOW,
+          backgroundColor: colors.background,
+          ...profileThemeStyle(themeFromAppearance(colors)),
+          ...optionStyleVars(options),
+        }}
+      >
+        {/* Scrolls like a real phone when the page is longer than the screen */}
+        <div className="absolute inset-0 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <Body colors={colors} isSmall={isSmall} data={data} options={options} />
+        </div>
+        {links === "own" && data.links.length === 0 && <EmptyLinksNotice accent={colors.accent} isSmall={isSmall} />}
+
+        {/* Camera notch */}
+        <span
+          aria-hidden
+          className="pointer-events-none absolute left-1/2 z-20 -translate-x-1/2 rounded-full bg-black"
+          style={{ width: island.width, height: island.height, top: island.top }}
+        />
+      </div>
     </div>
   );
 }
@@ -114,13 +157,8 @@ type BodyProps = { colors: AppearanceColors; isSmall: boolean; data: ResolvedPro
 
 function DefaultTemplateBody({ colors, isSmall, data }: BodyProps) {
   return (
-    <div className={`flex h-full flex-col ${isSmall ? "px-3 py-3" : "px-5 pb-3 pt-4"}`}>
-      <div className={`flex justify-center ${isSmall ? "mb-3" : "mb-2"}`}>
-        <div
-          className="h-4 w-4 rounded-full border-[3px]"
-          style={{ borderColor: colors.accent }}
-        />
-      </div>
+    // Top padding clears the camera notch.
+    <div className={`flex min-h-full flex-col ${isSmall ? "px-3 pb-3 pt-6" : "px-5 pb-3 pt-10"}`}>
 
       <PreviewAvatar src={data.avatar} borderColor={colors.accent} className={`mx-auto ${isSmall ? "h-10 w-10" : "h-14 w-14"}`} />
 
@@ -194,7 +232,7 @@ function DefaultTemplateBody({ colors, isSmall, data }: BodyProps) {
  * social icons overlapping its bottom edge, then a clean list of links.
  */
 function SpecialTemplateBody({ colors, isSmall, data, options }: BodyProps) {
-  const socialLinks = options.showSocials === false ? [] : data.links.filter((link) => link.social).slice(0, 4);
+  const { icons: socialLinks } = splitSocials(data.links, (link) => Boolean(link.social), socialStyle(options, "both"), 99);
   const darkAccent = `color-mix(in srgb, ${colors.accent} 55%, black)`;
   const headerStyle = options.headerStyle ?? "gradient";
   const header =
@@ -205,7 +243,7 @@ function SpecialTemplateBody({ colors, isSmall, data, options }: BodyProps) {
         : { background: `linear-gradient(140deg, ${colors.accent}, ${darkAccent})`, color: "#ffffff" };
 
   return (
-    <div className={`flex h-full flex-col ${isSmall ? "px-2 py-2.5" : "px-3.5 pb-3 pt-4"}`}>
+    <div className={`flex min-h-full flex-col ${isSmall ? "px-2 pb-2.5 pt-5" : "px-3.5 pb-3 pt-8"}`}>
       {/* Header card */}
       <div
         className={`relative overflow-hidden text-center ${isSmall ? "rounded-xl px-2 pb-4 pt-3" : "rounded-2xl px-4 pb-6 pt-5"}`}
@@ -237,7 +275,7 @@ function SpecialTemplateBody({ colors, isSmall, data, options }: BodyProps) {
 
       {/* Social icons, overlapping the header */}
       {socialLinks.length > 0 && (
-        <div className={`relative flex justify-center ${isSmall ? "-mt-2.5 gap-1" : "-mt-4 gap-1.5"}`}>
+        <div className={`relative flex flex-wrap justify-center px-2 ${isSmall ? "-mt-2.5 gap-1" : "-mt-4 gap-1.5"}`}>
           {socialLinks.map(({ icon: Icon, label }, index) => (
             <span
               key={`${label}-${index}`}
@@ -299,66 +337,149 @@ function MadeWith({ colors, isSmall }: { colors: AppearanceColors; isSmall: bool
 function BentoTemplateBody({ colors, isSmall, data, options }: BodyProps) {
   const featured = options.featuredLink === false ? undefined : data.links[0];
   const rest = featured ? data.links.slice(1) : data.links;
+  const { icons: socials, rows: others } = splitSocials(rest, (link) => Boolean(link.social), socialStyle(options), 99);
+  // Small tiles, two per row: location, socials, then links. An odd last tile spans the row.
+  const tiles: { key: string; node: React.JSX.Element }[] = [];
+  const tileBase = `relative flex flex-col justify-between overflow-hidden rounded-[var(--pp-card-radius,1rem)] h-full ${isSmall ? "min-h-[46px] gap-1.5 p-1.5" : "min-h-[78px] gap-2 p-2.5"}`;
+  const kicker = `font-bold uppercase tracking-[0.14em] ${isSmall ? "text-[5px]" : "text-[7px]"}`;
 
-  return (
-    <div className={`flex h-full flex-col ${isSmall ? "px-2.5 py-3" : "px-4 pb-3 pt-6"}`}>
-      <div
-        className={`flex items-center rounded-2xl ${isSmall ? "gap-2 p-2" : "gap-3 p-3"}`}
-        style={{ backgroundColor: withAlpha(colors.accent, "1a") }}
-      >
-        <PreviewAvatar
-          src={data.avatar}
-          borderColor={colors.accent}
-          className={`${isSmall ? "h-8 w-8" : "h-12 w-12"}`}
-        />
-        <div className="min-w-0 text-left">
-          <p className={`truncate font-bold text-(--pp-heading) ${isSmall ? "text-[11px]" : "text-base"}`}>{data.name}</p>
-          <p className={`truncate font-medium ${isSmall ? "text-[8px]" : "text-xs"}`} style={{ color: colors.username }}>
-            @{data.username}
-          </p>
-          {!isSmall && data.location && (
-            <p className="mt-0.5 flex items-center gap-1 truncate text-[10px]" style={{ color: colors.text }}>
-              <MapPin size={10} className="shrink-0" style={{ color: colors.accent }} />
+  if (data.location) {
+    tiles.push({
+      key: "location",
+      node: (
+        <div className={`${tileBase} border border-(--pp-border) bg-(--pp-surface)`}>
+          <span
+            className={`flex items-center justify-center rounded-full ${isSmall ? "h-4 w-4" : "h-6 w-6"}`}
+            style={{ backgroundColor: withAlpha(colors.accent, "1f"), color: colors.accent }}
+          >
+            <MapPin size={isSmall ? 8 : 12} />
+          </span>
+          <span className="min-w-0 text-left">
+            <span className={`block ${kicker}`} style={{ color: colors.text }}>Based in</span>
+            <span className={`line-clamp-2 font-bold leading-tight text-(--pp-heading) ${isSmall ? "text-[7px]" : "text-[10px]"}`}>
               {data.location}
-            </p>
-          )}
-        </div>
-      </div>
-
-      {!isSmall && data.bio && (
-        <p className="mt-3 line-clamp-2 px-1 text-xs leading-5" style={{ color: colors.text }}>
-          {data.bio}
-        </p>
-      )}
-
-      <div className={`grid grid-cols-2 ${isSmall ? "mt-2 gap-1.5" : "mt-3 gap-2"}`}>
-        {featured && (
-          <div
-            className={`col-span-2 flex items-center gap-2 rounded-[var(--pp-card-radius,0.75rem)] font-semibold text-white ${isSmall ? "h-9 px-2.5 text-[10px]" : "h-14 px-3.5 text-sm"}`}
-            style={{ backgroundColor: colors.accent }}
-          >
-            <span className={`flex shrink-0 items-center justify-center rounded-lg bg-white/20 ${isSmall ? "h-5 w-5" : "h-8 w-8"}`}>
-              <featured.icon size={isSmall ? 10 : 15} />
             </span>
-            <span className="min-w-0 flex-1 truncate">{featured.label}</span>
-            <ArrowUpRight size={isSmall ? 10 : 15} className="shrink-0" />
-          </div>
-        )}
-        {rest.map(({ icon: Icon, label }, index) => (
-          <div
-            key={`${label}-${index}`}
-            className={`flex flex-col justify-between rounded-[var(--pp-card-radius,0.75rem)] border border-(--pp-border) bg-(--pp-surface) ${isSmall ? "h-10 p-1.5" : "h-[72px] p-2.5"}`}
-          >
+          </span>
+        </div>
+      ),
+    });
+  }
+  if (socials.length > 0) {
+    tiles.push({
+      key: "socials",
+      node: (
+        <div className={`${tileBase} bg-zinc-900 text-white`}>
+          <span className={`${kicker} text-left text-white/55`}>Find me on</span>
+          <span className={`flex flex-wrap ${isSmall ? "gap-1" : "gap-1.5"}`}>
+            {socials.map(({ icon: Icon, label }, index) => (
+              <span
+                key={`${label}-${index}`}
+                className={`flex shrink-0 items-center justify-center rounded-md bg-white/10 ${isSmall ? "h-4 w-4" : "h-7 w-7"}`}
+              >
+                <Icon size={isSmall ? 7 : 12} />
+              </span>
+            ))}
+          </span>
+        </div>
+      ),
+    });
+  }
+  others.forEach(({ icon: Icon, label, host }, index) => {
+    tiles.push({
+      key: `link-${label}-${index}`,
+      node: (
+        <div className={`${tileBase} border border-(--pp-border) bg-(--pp-surface)`}>
+          <span className="flex items-start justify-between">
             <span
-              className={`flex items-center justify-center rounded-md ${isSmall ? "h-4 w-4" : "h-7 w-7"}`}
+              className={`flex items-center justify-center rounded-lg ${isSmall ? "h-4 w-4" : "h-6 w-6"}`}
               style={{ backgroundColor: withAlpha(colors.accent, "1f"), color: colors.accent }}
             >
-              <Icon size={isSmall ? 8 : 13} />
+              <Icon size={isSmall ? 8 : 12} />
             </span>
-            <span className={`truncate font-semibold text-(--pp-heading) ${isSmall ? "text-[8px]" : "text-xs"}`}>{label}</span>
-          </div>
-        ))}
+            <ArrowUpRight size={isSmall ? 7 : 11} className="text-zinc-400" />
+          </span>
+          <span className="min-w-0 text-left leading-tight">
+            <span className={`block truncate font-bold text-(--pp-heading) ${isSmall ? "text-[7px]" : "text-[11px]"}`}>{label}</span>
+            {!isSmall && <span className="block truncate text-[8px]" style={{ color: colors.text }}>{host}</span>}
+          </span>
+        </div>
+      ),
+    });
+  });
+
+  return (
+    <div className={`flex min-h-full flex-col ${isSmall ? "gap-1.5 px-2.5 py-3" : "gap-2 px-3 pb-3 pt-6"}`}>
+      {/* Profile tile */}
+      <div
+        className={`relative overflow-hidden rounded-[var(--pp-card-radius,1.25rem)] text-left ${isSmall ? "p-2" : "p-3.5"}`}
+        style={{ backgroundColor: withAlpha(colors.accent, "17") }}
+      >
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 opacity-60"
+          style={{
+            backgroundImage: `radial-gradient(${withAlpha(colors.accent, "40")} 1px, transparent 1px)`,
+            backgroundSize: isSmall ? "7px 7px" : "10px 10px",
+          }}
+        />
+        <div
+          aria-hidden
+          className={`pointer-events-none absolute rounded-full border ${isSmall ? "-right-6 -top-6 h-16 w-16" : "-right-10 -top-10 h-28 w-28"}`}
+          style={{ borderColor: withAlpha(colors.accent, "33") }}
+        />
+        <div className="relative flex items-start justify-between">
+          <PreviewAvatar src={data.avatar} borderColor="#ffffff" className={`${isSmall ? "h-8 w-8" : "h-12 w-12"} shadow-md`} />
+          <span
+            className={`rounded-full bg-white/80 font-semibold shadow-sm ${isSmall ? "px-1.5 py-0.5 text-[6px]" : "px-2 py-0.5 text-[9px]"}`}
+            style={{ color: colors.username }}
+          >
+            @{data.username}
+          </span>
+        </div>
+        <p
+          className={`relative line-clamp-2 font-black leading-[1.1] tracking-tight text-(--pp-heading) ${
+            isSmall ? "mt-1.5 text-[11px]" : "mt-2.5 text-[18px]"
+          }`}
+        >
+          {data.name}
+        </p>
+        {!isSmall && data.bio && (
+          <p className="relative mt-1 line-clamp-2 text-[10px] leading-[1.45]" style={{ color: colors.text }}>
+            {data.bio}
+          </p>
+        )}
       </div>
+
+      {/* Featured link */}
+      {featured && (
+        <div
+          className={`relative overflow-hidden rounded-[var(--pp-card-radius,1.25rem)] text-left text-white ${isSmall ? "p-2" : "p-3"}`}
+          style={{ background: `linear-gradient(135deg, ${colors.accent}, color-mix(in srgb, ${colors.accent} 70%, black))` }}
+        >
+          <div aria-hidden className={`pointer-events-none absolute rounded-full border border-white/15 ${isSmall ? "-bottom-8 -right-4 h-16 w-16" : "-bottom-12 -right-6 h-28 w-28"}`} />
+          <div aria-hidden className={`pointer-events-none absolute rounded-full border border-white/10 ${isSmall ? "-bottom-12 -right-8 h-24 w-24" : "-bottom-20 -right-12 h-44 w-44"}`} />
+          <div className="relative flex items-start justify-between">
+            <span className={`flex items-center justify-center rounded-lg bg-white/20 ${isSmall ? "h-5 w-5" : "h-8 w-8"}`}>
+              <featured.icon size={isSmall ? 10 : 15} />
+            </span>
+            <ArrowUpRight size={isSmall ? 10 : 16} />
+          </div>
+          <p className={`relative ${kicker} text-white/70 ${isSmall ? "mt-1" : "mt-2"}`}>Featured</p>
+          <p className={`relative truncate font-bold ${isSmall ? "text-[10px]" : "text-sm"}`}>{featured.label}</p>
+          {!isSmall && <p className="relative truncate text-[9px] text-white/75">{featured.host}</p>}
+        </div>
+      )}
+
+      {/* Small tiles */}
+      {tiles.length > 0 && (
+        <div className={`grid grid-cols-2 ${isSmall ? "gap-1.5" : "gap-2"}`}>
+          {tiles.map((tile, index) => (
+            <div key={tile.key} className={tiles.length % 2 === 1 && index === tiles.length - 1 ? "col-span-2" : ""}>
+              {tile.node}
+            </div>
+          ))}
+        </div>
+      )}
 
       <MadeWith colors={colors} isSmall={isSmall} />
     </div>
@@ -378,7 +499,7 @@ function EditorialTemplateBody({ colors, isSmall, data, options }: BodyProps) {
   const numbered = options.numbering !== false;
 
   return (
-    <div className={`flex h-full flex-col text-left ${isSmall ? "px-3 py-3" : "px-5 pb-3 pt-6"}`}>
+    <div className={`flex min-h-full flex-col text-left ${isSmall ? "px-3 py-3" : "px-5 pb-3 pt-6"}`}>
       {/* Masthead */}
       <div className={`flex items-center justify-between border-b-2 border-(--pp-heading) ${isSmall ? "pb-1.5" : "pb-2.5"}`}>
         <p className={`font-bold uppercase tracking-[0.2em] ${isSmall ? "text-[6px]" : "text-[8px]"}`} style={{ color: colors.username }}>

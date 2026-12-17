@@ -5,6 +5,7 @@ import {
     useCallback,
     type ReactNode
 } from "react";
+import { SIGN_OUT_NOTICE_KEY, type SignOutReason } from "./signOutNotice";
 
 type User = {
     id: string;
@@ -18,7 +19,8 @@ type AuthContextType = {
     token: string | null,
     user: User | null,
     setAuth: (token: string, user: User) => void,
-    logout: () => void
+    /** Pass a reason when the app signs the user out on its own (e.g. an expired session). */
+    logout: (reason?: SignOutReason) => void
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -40,8 +42,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(user);
         localStorage.setItem("token", token);
         localStorage.setItem("user", JSON.stringify(user));
+        sessionStorage.removeItem(SIGN_OUT_NOTICE_KEY);
     }
-    const logout = useCallback(() => {
+    const logout = useCallback((reason?: SignOutReason) => {
+        if (reason) sessionStorage.setItem(SIGN_OUT_NOTICE_KEY, reason);
+        else sessionStorage.removeItem(SIGN_OUT_NOTICE_KEY);
         setToken(null);
         setUser(null);
         localStorage.removeItem("token");

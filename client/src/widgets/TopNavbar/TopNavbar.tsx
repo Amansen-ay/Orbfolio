@@ -4,12 +4,13 @@ type TopNavbarProps = {
     onToggleSidebar: () => void;
 };
 import { useLocation } from 'react-router-dom';
-import {useCurrentUser} from '@/shared/hooks/useCurrentUser';
+import { useAccountIdentity } from '@/features/auth/model/useAccountIdentity';
+import { UserAvatar } from '@/features/auth/ui/UserAvatar';
 import { findNavItem } from '@/shared/config/appNavigation';
 import { AccountMenu } from '@/features/auth/ui/AccountMenu';
 
 export function TopNavbar({ onToggleSidebar }: TopNavbarProps) {
-    const { data } = useCurrentUser();
+    const identity = useAccountIdentity();
     const { pathname } = useLocation();
     const page = findNavItem(pathname);
     return (
@@ -129,13 +130,7 @@ export function TopNavbar({ onToggleSidebar }: TopNavbarProps) {
                             aria-label="Account menu"
                             className={`overflow-hidden rounded-full ring-2 transition-all duration-200 ${isOpen ? "ring-orange-500" : "ring-orange-200 hover:ring-orange-500"}`}
                         >
-                            {data?.avatar ? (
-                                <img src={data.avatar} alt="" className="h-9 w-9 object-cover" />
-                            ) : (
-                                <span className="flex h-9 w-9 items-center justify-center bg-orange-500 text-sm font-bold text-white">
-                                    {(data?.displayName || data?.firstName || "?")[0].toUpperCase()}
-                                </span>
-                            )}
+                            <UserAvatar identity={identity} className="h-9 w-9 text-[13px]" />
                         </button>
                     )}
                 </AccountMenu>

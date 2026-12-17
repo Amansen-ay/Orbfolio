@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { inkOn, mixHex, readableColor, readableOn } from "./contrast";
 
 /**
  * Colors for a public profile page. The page only reads these through CSS variables (--pp-*),
@@ -35,8 +36,25 @@ export const DEFAULT_PROFILE_THEME: ProfileTheme = {
   username: "#f97316",
 };
 
+/** Dark block surfaces (Dusk, Backdrop's frosted glass over a photo) for the "Read more" contrast check. */
+const DARK_SURFACES = ["#1c1c22", "#3f3a36"];
+
 export function profileThemeStyle(theme: ProfileTheme): CSSProperties {
+  // Accent-colored text on blocks only where it reaches 4.5:1; otherwise blocks use their text color, underlined.
+  const onLight = readableOn(theme.accent, ["#ffffff", theme.surface, theme.background]);
+  const onDark = readableOn(theme.accent, DARK_SURFACES);
   return {
+    // Text on anything filled with the accent: white or near-black, whichever passes 4.5:1.
+    "--pp-on-accent": inkOn(theme.accent),
+    // The @username in the owner's color when it reads on the page, else the heading color.
+    // Checked on the page color and on it tinted by the accent (Frosted Glass blobs, Soft Pill's glow).
+    "--pp-username-on-bg": readableColor(theme.username, [theme.background, mixHex(theme.background, theme.accent, 0.4)]),
+    // Dusk: the @username over the accent glow at the top of its near-black page.
+    "--pp-username-on-dark": readableColor(theme.username, ["#0b0b0e", mixHex("#0b0b0e", theme.accent, 0.4)]),
+    "--pp-link-on-light": onLight ?? "currentColor",
+    "--pp-link-on-light-line": onLight ? "none" : "underline",
+    "--pp-link-on-dark": onDark ?? "currentColor",
+    "--pp-link-on-dark-line": onDark ? "none" : "underline",
     "--pp-bg": theme.background,
     "--pp-surface": theme.surface,
     "--pp-border": theme.border,

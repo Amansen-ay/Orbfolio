@@ -1,6 +1,7 @@
+import { socialStyle, splitSocials } from "@/shared/config/appearanceOptions";
 import { ArrowUpRight, ExternalLink, MapPin } from "lucide-react";
 import { displayProfileUrl } from "@/shared/config/site";
-import { resolveProfile, withAlpha, type ResolvedProfile } from "../model/previewProfile";
+import { resolveProfile, withAlpha, type LinkSource, type ResolvedProfile } from "../model/previewProfile";
 import { PreviewAvatar } from "./PreviewAvatar";
 import { OrbitBanner } from "@/shared/ui/OrbitBanner";
 import { CenteredPreviewBody, type CenteredVariant } from "./CenteredPreviewBody";
@@ -20,12 +21,12 @@ const LINK_SLOTS: Record<DesktopTemplateVariant, number> = {
   editorial: 5,
   soft: 6,
   gradient: 6,
-  glass: 10,
-  dusk: 10,
-  backdrop: 10,
-  sunlit: 10,
-  boutique: 10,
-  marble: 10,
+  glass: 12,
+  dusk: 12,
+  backdrop: 12,
+  sunlit: 12,
+  boutique: 12,
+  marble: 12,
 };
 
 function centered(variant: CenteredVariant) {
@@ -63,11 +64,12 @@ type TemplatePreviewDesktopProps = {
   banner?: string;
   /** Customize settings: font, shapes, what to show and template extras. */
   options?: AppearanceOptions;
+  links?: LinkSource;
 };
 
 /** A browser window showing the public page as it looks on a computer. */
-export function TemplatePreviewDesktop({ template, colors, profile, banner, options = {} }: TemplatePreviewDesktopProps) {
-  const data = resolveProfile(profile, LINK_SLOTS[template], options);
+export function TemplatePreviewDesktop({ template, colors, profile, banner, options = {}, links = "mixed" }: TemplatePreviewDesktopProps) {
+  const data = resolveProfile(profile, LINK_SLOTS[template], options, links);
   const Body = BODIES[template];
 
   return (
@@ -89,7 +91,7 @@ export function TemplatePreviewDesktop({ template, colors, profile, banner, opti
       </div>
 
       {/* Page */}
-      <div className="relative min-h-0 flex-1 overflow-hidden" style={{
+      <div className="relative min-h-0 flex-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{
           backgroundColor: colors.background,
           ...profileThemeStyle(themeFromAppearance(colors)),
           ...optionStyleVars(options),
@@ -113,7 +115,7 @@ function MadeWith({ colors, className = "" }: { colors: AppearanceColors; classN
 /** Mirrors the real public page: dark orbit cover, centered profile, one column of links. */
 function ClassicBody({ colors, data }: BodyProps) {
   return (
-    <div className="flex h-full flex-col items-center">
+    <div className="flex min-h-full flex-col items-center">
       {/* Cover */}
       <div className="absolute inset-x-0 top-0 h-20 overflow-hidden bg-zinc-950">
         <div
@@ -186,7 +188,7 @@ function ClassicBody({ colors, data }: BodyProps) {
 
 /** Profile panel on the left, a grid of link cards on the right: makes use of a wide screen. */
 function SplitBody({ colors, data, banner, options }: BodyProps) {
-  const socialLinks = options.showSocials === false ? [] : data.links.filter((link) => link.social).slice(0, 5);
+  const { icons: socialLinks } = splitSocials(data.links, (link) => Boolean(link.social), socialStyle(options, "both"), 5);
 
   return (
     <div className="flex h-full">
@@ -268,7 +270,7 @@ function BentoBoardBody({ colors, data, options }: BodyProps) {
   const rest = featured ? data.links.slice(1) : data.links;
 
   return (
-    <div className="flex h-full flex-col p-4">
+    <div className="flex min-h-full flex-col p-4">
       <div className="grid min-h-0 flex-1 grid-cols-4 grid-rows-3 gap-2">
         <div
           className="col-span-2 row-span-2 flex flex-col justify-between rounded-[var(--pp-card-radius,0.75rem)] p-3.5"
@@ -343,7 +345,7 @@ function EditorialSpreadBody({ colors, data, options }: BodyProps) {
   const numbered = options.numbering !== false;
 
   return (
-    <div className="flex h-full flex-col px-10 pb-4 pt-6">
+    <div className="flex min-h-full flex-col px-10 pb-4 pt-6">
       {/* Masthead across both columns */}
       <div className="flex items-center justify-between border-b-2 border-(--pp-heading) pb-2">
         <div className="flex items-center gap-2">

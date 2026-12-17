@@ -3,9 +3,12 @@ import { FcGoogle } from "react-icons/fc";
 import { FaGithub } from "react-icons/fa";
 import { useState } from 'react';
 import axios from 'axios';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Clock } from "lucide-react";
+import { requestProblem } from '@/shared/api/requestProblem';
 import { api } from '@/shared/api/axiosInstance';
 import { useAuth } from '@/features/auth/model/AuthContext';
+import { SIGN_OUT_NOTICE_KEY } from '@/features/auth/model/signOutNotice';
 
 export function LoginCard() {
   const { setAuth } = useAuth();
@@ -14,6 +17,11 @@ export function LoginCard() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   const navigate = useNavigate();
+  const location = useLocation();
+  // Where to go after signing in: the page the user was on when the session ended, or the dashboard.
+  const from = (location.state as { from?: string } | null)?.from;
+  // Set when the app signed the user out because the session expired; cleared once they sign in again.
+  const [sessionExpired] = useState(() => sessionStorage.getItem(SIGN_OUT_NOTICE_KEY) === "expired");
 
   async function handleSubmit(e: React.SyntheticEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -41,13 +49,16 @@ export function LoginCard() {
         password: password.trim()
       })
       setAuth(response.data.token, response.data.user);
-      navigate('/dashboard');
+      navigate(from && from.startsWith('/') && !from.startsWith('//') ? from : '/dashboard', { replace: true });
 
     }
     catch (error) {
-      if (axios.isAxiosError(error)) {
-        console.log("STATUS:", error.response?.status);
-        console.log("BACKEND DATA:", error.response?.data);
+      const problem = requestProblem(error);
+      if (problem === "offline") {
+        setError("You're offline. Check your connection and try again.");
+      } else if (problem === "unreachable") {
+        setError("We can't reach Orbfolio right now. Please try again in a moment.");
+      } else if (axios.isAxiosError(error)) {
         setError(
           error.response?.data?.message ??
           "Failed to login"
@@ -79,6 +90,15 @@ export function LoginCard() {
             Enter your credentials to continue
           </p>
         </div>
+
+        {sessionExpired && (
+          <div role="status" className="mt-6 flex gap-3 rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm text-zinc-700">
+            <Clock size={16} className="mt-0.5 shrink-0 text-zinc-500" aria-hidden />
+            <p>
+              <span className="font-semibold text-zinc-900">Your session expired.</span> For your security we signed you out. Sign in again to pick up where you left off.
+            </p>
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-6">
           <div>

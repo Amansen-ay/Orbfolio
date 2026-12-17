@@ -22,7 +22,19 @@ export async function addLink(input: { title: string; url: string }) {
     return response.data;
 }
 
-export async function updateLink(input: { id: string; title?: string; url?: string; isActive?: boolean }) {
+export async function updateLink(input: {
+    id: string;
+    title?: string;
+    url?: string;
+    isActive?: boolean;
+    layout?: "classic" | "featured";
+    /** A picture URL, or null to remove it. */
+    thumbnail?: string | null;
+    /** Grid tile size, or null for the default. */
+    size?: "1x1" | "2x1" | "2x2" | null;
+    /** Pulse this link gently (turns it off on every other link). */
+    highlight?: boolean;
+}) {
     const token = localStorage.getItem("token");
     const { id, ...body } = input;
     const response = await api.patch(`/links/${id}`, body, {

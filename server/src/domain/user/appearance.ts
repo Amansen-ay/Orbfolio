@@ -18,6 +18,8 @@ const OPTION_CHOICES = {
     headerStyle: ["gradient", "solid", "tint"],
     gradientAngle: ["vertical", "diagonal"],
     effectStrength: ["subtle", "medium", "strong"],
+    // Social links: a row of icons, normal rows like other links, or both. Missing means the template's default.
+    socialLinks: ["icons", "rows", "both"],
 } as const;
 
 const OPTION_FLAGS = ["showBio", "showLocation", "showSocials", "featuredLink", "numbering"] as const;

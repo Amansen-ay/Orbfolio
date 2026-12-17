@@ -5,6 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ExternalLink, LogOut } from "lucide-react";
 import { useAuth } from "../model/AuthContext";
 import { useCurrentUser } from "@/shared/hooks/useCurrentUser";
+import { useAccountIdentity } from "../model/useAccountIdentity";
 import { publicProfileUrl } from "@/shared/config/site";
 import { useFloatingPanel } from "@/shared/ui/lib/useFloatingPanel";
 
@@ -29,14 +30,17 @@ type AccountMenuProps = {
 export function AccountMenu({ children }: AccountMenuProps) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { logout } = useAuth();
   const { data } = useCurrentUser();
+  const { user, logout } = useAuth();
+  const identity = useAccountIdentity();
 
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const [isOpen, setIsOpen] = useState(false);
 
-  const name: string = data?.displayName || [data?.firstName, data?.lastName].filter(Boolean).join(" ");
+  const name = identity.name;
+  // The email saved at sign-in covers the time the profile can't load.
+  const email: string | undefined = data?.email ?? user?.email;
   const username: string | undefined = data?.username;
 
   const close = useCallback(() => setIsOpen(false), []);
@@ -92,8 +96,8 @@ export function AccountMenu({ children }: AccountMenuProps) {
           >
             {/* Who you're signed in as */}
             <div className="px-2.5 pb-1.5 pt-1.5">
-              <p className="truncate text-[13px] font-semibold text-white">{name || "Your profile"}</p>
-              {data?.email && <p className="truncate text-[11px] text-zinc-400">{data.email}</p>}
+              <p className="truncate text-[13px] font-semibold text-white">{name || "Your account"}</p>
+              {email && <p className="truncate text-[11px] text-zinc-400">{email}</p>}
             </div>
 
             <div className="my-0.5 h-px bg-zinc-700" />

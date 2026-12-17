@@ -1,5 +1,7 @@
 import { ArrowUpRight, MapPin } from "lucide-react";
 import type { PublicLink, PublicProfile } from "@/shared/api/publicProfile";
+import { AudioPlayer, CompactAudio, PageFlow, isFeaturedBlock, type BlockComponents } from "@/shared/ui/PageBlocks";
+import { resizedImage } from "@/shared/config/blockEmbeds";
 import { displayHost, safeHref, splitName } from "../linkUtils";
 import { ProfileAvatar } from "./ProfileAvatar";
 import { ProfileFooter, ProfileTopBar } from "./ProfileChrome";
@@ -16,27 +18,93 @@ const count = (value: number) => String(value).padStart(2, "0");
 /** Small caps label, like a magazine section header. */
 const KICKER = "text-[11px] font-bold uppercase tracking-[0.22em]";
 
-/** Numbered links separated by thin rules, like a magazine's table of contents. */
-function NumberedLinks({ links, desktop, numbered }: { links: PublicLink[]; desktop: boolean; numbered: boolean }) {
-  if (links.length === 0) {
-    return <p className="border-b border-(--pp-border) py-6 text-(--pp-text)">No links yet. Check back soon!</p>;
-  }
+/**
+ * Editorial's own versions of the blocks that need more than tokens: section rules, a big featured row,
+ * a thin audio line and large serif text. Video and photos use the shared cards (square, edge to edge).
+ */
+function editorialComponents(desktop: boolean, numbered: boolean): Partial<BlockComponents> {
+  return {
+    header: ({ block, number }) => (
+      <div className="flex items-baseline gap-3 border-t-2 border-(--pp-heading) pt-3">
+        <h2 className={`${KICKER} min-w-0 flex-1 truncate text-(--pp-heading)`}>{block.data.text}</h2>
+        <span className={`${KICKER} shrink-0 text-(--pp-accent)`}>Section · {count(number)}</span>
+      </div>
+    ),
+    featured: ({ link, index }) => {
+      const href = safeHref(link.url);
+      if (!href) return null;
+      return (
+        <a
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`group flex items-center gap-5 border-y-2 border-(--pp-heading) focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-(--pp-accent)/20 ${desktop ? "py-6" : "py-4"}`}
+        >
+          <span className="min-w-0 flex-1">
+            <span className={`${KICKER} text-(--pp-accent)`}>{numbered ? `${count(index + 1)} · Featured` : "Featured"}</span>
+            <span className={`mt-1 block font-black leading-tight tracking-[-0.02em] text-(--pp-heading) transition-colors group-hover:text-(--pp-accent) ${desktop ? "text-4xl" : "text-2xl"}`}>
+              {link.title}
+            </span>
+            <span className="mt-1 block truncate text-sm text-(--pp-text)">{displayHost(link.url)}</span>
+          </span>
+          {link.thumbnail ? (
+            <img
+              src={resizedImage(link.thumbnail, 480)}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className={`shrink-0 object-cover ${desktop ? "aspect-[4/3] w-48" : "aspect-square w-24"}`}
+            />
+          ) : (
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-(--pp-accent) text-white transition-transform duration-200 group-hover:rotate-45">
+              <ArrowUpRight size={20} />
+            </span>
+          )}
+        </a>
+      );
+    },
+    music: ({ block }) =>
+      isFeaturedBlock(block) ? (
+        <div className="border-b border-(--pp-border) pb-3">
+          <AudioPlayer block={block} thin />
+        </div>
+      ) : (
+        <CompactAudio block={block} />
+      ),
+    text: ({ block }) => (
+      <section className="border-l-2 border-(--pp-accent) pl-5">
+        {block.data.heading && (
+          <h2 className={`font-black tracking-[-0.02em] text-(--pp-heading) ${desktop ? "text-3xl" : "text-2xl"}`}>{block.data.heading}</h2>
+        )}
+        <p
+          className={`whitespace-pre-line break-words text-(--pp-heading) [font-family:var(--pb-heading-font)] ${block.data.heading ? "mt-2" : ""} ${
+            desktop ? "text-2xl leading-10" : "text-xl leading-9"
+          }`}
+        >
+          {block.data.body}
+        </p>
+      </section>
+    ),
+  };
+}
 
+/** Numbered links separated by thin rules, like a magazine's table of contents. */
+function NumberedLinks({ links, start, desktop, numbered }: { links: PublicLink[]; start: number; desktop: boolean; numbered: boolean }) {
   return (
     <ol>
       {links.map((link, index) => (
-        <li key={link.id} className="fade-up" style={{ animationDelay: `${140 + index * 50}ms` }}>
+        <li key={link.id} className="fade-up" style={{ animationDelay: `${140 + (start + index) * 50}ms` }}>
           <a
             href={safeHref(link.url)}
             target="_blank"
             rel="noopener noreferrer"
-            className={`group flex items-center border-b border-(--pp-border) transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-(--pp-accent)/20 ${
-              desktop ? `gap-6 py-5 ${index === 0 ? "pt-0" : ""}` : "gap-4 py-4"
+            className={`group flex items-center border-b border-(--pp-border) transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-(--pp-accent)/20 ${link.highlight ? "pp-highlight" : ""} ${
+              desktop ? `gap-6 py-5 ${start + index === 0 ? "pt-0" : ""}` : "gap-4 py-4"
             }`}
           >
             {numbered && (
               <span className={`shrink-0 font-mono text-sm font-bold text-(--pp-accent) ${desktop ? "w-7" : "w-6"}`}>
-                {count(index + 1)}
+                {count(start + index + 1)}
               </span>
             )}
             <span className="min-w-0 flex-1">
@@ -107,11 +175,23 @@ export function EditorialProfileLayout({ profile, name, desktop }: EditorialProf
   const links = profile.links.filter((link) => safeHref(link.url));
   const numbered = profile.appearance?.options?.numbering !== false;
 
+  const linkList = (isDesktop: boolean) => (
+    <PageFlow
+      template="editorial"
+      links={links}
+      allLinks={profile.links}
+      blocks={profile.blocks}
+      components={editorialComponents(isDesktop, numbered)}
+      empty={<p className="border-b border-(--pp-border) py-6 text-(--pp-text)">No links yet. Check back soon!</p>}
+      renderLinks={(run, start) => <NumberedLinks links={run} start={start} desktop={isDesktop} numbered={numbered} />}
+    />
+  );
+
   const masthead = (
     <div className="fade-up flex items-center justify-between border-b-2 border-(--pp-heading) pb-3">
       <div className="flex min-w-0 items-center gap-3">
         <ProfileAvatar src={profile.avatar} name={name} sizeClass={desktop ? "h-12 w-12 text-base" : "h-16 w-16 text-lg"} />
-        {profile.username && <p className={`${KICKER} truncate text-(--pp-username)`}>@{profile.username}</p>}
+        {profile.username && <p className={`${KICKER} truncate text-(--pp-username-on-bg)`}>@{profile.username}</p>}
       </div>
       {desktop && (
         <p className={`${KICKER} text-(--pp-heading)`}>
@@ -123,7 +203,7 @@ export function EditorialProfileLayout({ profile, name, desktop }: EditorialProf
 
   if (desktop) {
     return (
-      <div className="mx-auto flex min-h-dvh max-w-6xl flex-col px-12">
+      <div className="mx-auto flex min-h-[var(--pp-vh,100dvh)] max-w-6xl flex-col px-12">
         <ProfileTopBar profile={profile} name={name} />
         {masthead}
 
@@ -135,18 +215,20 @@ export function EditorialProfileLayout({ profile, name, desktop }: EditorialProf
               <Meta profile={profile} desktop />
             </div>
           </div>
-          <NumberedLinks links={links} desktop numbered={numbered} />
+          <div className="min-w-0">
+            {linkList(true)}
+          </div>
         </main>
 
-        <div className="border-t border-(--pp-border) pt-6">
-          <ProfileFooter align="start" />
-        </div>
+        {/* The rule sits apart so the footer's floating button can use the whole column. */}
+        <div className="border-t border-(--pp-border)" />
+        <ProfileFooter align="start" />
       </div>
     );
   }
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-xl flex-col px-6">
+    <div className="mx-auto flex min-h-[var(--pp-vh,100dvh)] max-w-xl flex-col px-6">
       <ProfileTopBar profile={profile} name={name} />
 
       <main className="flex-1 pb-12">
@@ -162,13 +244,13 @@ export function EditorialProfileLayout({ profile, name, desktop }: EditorialProf
             Selected links
             <span className="text-(--pp-accent)">{count(links.length)}</span>
           </p>
-          <NumberedLinks links={links} desktop={false} numbered={numbered} />
+          <div className="mt-2">{linkList(false)}</div>
         </section>
       </main>
 
-      <div className="border-t border-(--pp-border) pt-6">
-        <ProfileFooter />
-      </div>
+      {/* The rule sits apart so the footer's floating button can use the whole column. */}
+      <div className="border-t border-(--pp-border)" />
+      <ProfileFooter />
     </div>
   );
 }

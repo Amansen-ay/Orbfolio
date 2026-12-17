@@ -26,7 +26,7 @@ export function ProfileAvatar({ src, name, sizeClass = "h-32 w-32 text-4xl", gap
     >
       <div className={`rounded-[var(--pp-avatar-radius,9999px)] p-1.5 ${gapClass}`}>
         <div
-          className={`flex items-center justify-center overflow-hidden rounded-[var(--pp-avatar-radius,9999px)] ${ACCENT_GRADIENT} font-black text-white ${sizeClass}`}
+          className={`flex items-center justify-center overflow-hidden rounded-[var(--pp-avatar-radius,9999px)] ${ACCENT_GRADIENT} font-black text-(--pp-on-accent) ${sizeClass}`}
         >
           {src ? <img src={src} alt={name} className="h-full w-full object-cover" /> : initialsOf(name)}
         </div>

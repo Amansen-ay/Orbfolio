@@ -59,8 +59,8 @@ export function VisibilityMenu({ isPublic }: VisibilityMenuProps) {
         onClick={() => setIsOpen((open) => !open)}
         disabled={isPending}
         className={`
-          flex h-10 w-10 items-center justify-center rounded-xl border transition
-          ${isOpen ? "border-orange-300 bg-orange-50 text-orange-500" : "border-zinc-200 hover:bg-zinc-100"}
+          flex h-9 w-9 items-center justify-center rounded-lg border shadow-sm transition-colors
+          ${isOpen ? "border-orange-300 bg-orange-50 text-orange-500" : "border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50"}
           disabled:opacity-60
         `}
       >

@@ -31,6 +31,20 @@ const LinkSchema = new mongoose.Schema<Link>(
             type: Boolean,
             required: true,
         },
+        layout: {
+            type: String,
+            enum: ["classic", "featured"],
+        },
+        thumbnail: {
+            type: String,
+        },
+        size: {
+            type: String,
+            enum: ["1x1", "2x1", "2x2"],
+        },
+        highlight: {
+            type: Boolean,
+        },
     },
     {
         timestamps: true,

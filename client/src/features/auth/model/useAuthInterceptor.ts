@@ -2,7 +2,11 @@ import { useEffect } from "react";
 import { api } from "@/shared/api/axiosInstance";
 import { useAuth } from "./AuthContext";
 
-export function useAuthInterceptor() {
+/**
+ * Signs the user out when a logged-in request comes back 401 (expired or revoked session), and tells the
+ * login page why. `onExpired` lets the app drop cached account data at the same moment.
+ */
+export function useAuthInterceptor(onExpired?: () => void) {
     const { logout } = useAuth();
 
     useEffect(() => {
@@ -16,7 +20,8 @@ export function useAuthInterceptor() {
                 // (like viewing someone's profile) must never log the user out.
                 const sentToken = Boolean(error.config?.headers?.Authorization);
                 if (error.response?.status === 401 && sentToken) {
-                    logout();
+                    onExpired?.();
+                    logout("expired");
                 }
 
                 return Promise.reject(error);
@@ -26,5 +31,5 @@ export function useAuthInterceptor() {
         return () => {
             api.interceptors.response.eject(interceptorId);
         };
-    }, [logout]);
+    }, [logout, onExpired]);
 }

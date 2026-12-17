@@ -1,3 +1,4 @@
+import { socialStyle, splitSocials } from "@/shared/config/appearanceOptions";
 import type { CSSProperties } from "react";
 import { withAlpha, type ResolvedProfile } from "../model/previewProfile";
 import { PreviewAvatar } from "./PreviewAvatar";
@@ -15,8 +16,6 @@ type CenteredPreviewBodyProps = {
   options?: AppearanceOptions;
 };
 
-/** How many buttons each size has room for. Glass and Dusk also show social links as icons. */
-const BUTTON_COUNT: Record<PreviewSize, number> = { sm: 3, lg: 4, desktop: 6 };
 
 const SIZES = {
   sm: { pad: "px-3 pt-4 pb-3", avatar: "h-9 w-9", softAvatar: "h-12 w-12", name: "text-[11px]", sub: "text-[8px]", button: "h-6 text-[8px] gap-1.5 px-2", icon: 9, social: "h-4 w-4", socialIcon: 8, gap: "gap-1.5", grid: "" },
@@ -90,13 +89,12 @@ function centeredTheme(variant: CenteredVariant, colors: AppearanceColors, optio
 export function CenteredPreviewBody({ variant, colors, data, size, options = {} }: CenteredPreviewBodyProps) {
   const s = SIZES[size];
   const theme = centeredTheme(variant, colors, options);
-  const showsSocialIcons = (variant === "glass" || variant === "dusk") && options.showSocials !== false;
-  const socialLinks = showsSocialIcons ? data.links.filter((link) => link.social).slice(0, 4) : [];
-  const buttons = (showsSocialIcons ? data.links.filter((link) => !link.social) : data.links).slice(0, BUTTON_COUNT[size]);
+  const hasIconRow = variant === "glass" || variant === "dusk";
+  const { icons: socialLinks, rows: buttons } = splitSocials(data.links, (link) => Boolean(link.social), hasIconRow ? socialStyle(options) : "rows", 99);
   const isSmall = size === "sm";
 
   const socialRow = socialLinks.length > 0 && (
-    <div className={`flex justify-center ${variant === "dusk" ? (isSmall ? "mt-2.5 gap-2.5" : "mt-4 gap-4") : isSmall ? "mt-1.5 gap-1" : "mt-2.5 gap-1.5"}`}>
+    <div className={`flex flex-wrap justify-center ${variant === "dusk" ? (isSmall ? "mt-2.5 gap-2.5" : "mt-4 gap-4") : isSmall ? "mt-1.5 gap-1" : "mt-2.5 gap-1.5"}`}>
       {socialLinks.map(({ icon: Icon, label }, index) =>
         variant === "dusk" ? (
           <Icon key={`${label}-${index}`} size={s.socialIcon + 4} color="#ffffff" />
@@ -114,7 +112,7 @@ export function CenteredPreviewBody({ variant, colors, data, size, options = {} 
   );
 
   return (
-    <div className="relative flex h-full flex-col overflow-hidden text-center" style={theme.background}>
+    <div className="relative flex min-h-full flex-col overflow-hidden text-center" style={theme.background}>
       {/* Frosted Glass: soft color blobs behind everything */}
       {variant === "glass" && (
         <div aria-hidden className="pointer-events-none absolute inset-0">
@@ -124,7 +122,7 @@ export function CenteredPreviewBody({ variant, colors, data, size, options = {} 
         </div>
       )}
 
-      <div className={`relative flex h-full flex-col ${s.pad}`}>
+      <div className={`relative flex min-h-full flex-1 flex-col ${s.pad}`}>
         <PreviewAvatar
           src={data.avatar}
           borderColor={variant === "dusk" ? colors.accent : variant === "soft" ? "transparent" : "rgba(255,255,255,0.85)"}

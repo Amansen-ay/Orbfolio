@@ -1,0 +1,1 @@
+export { SiteFavicon } from "./SiteFavicon";

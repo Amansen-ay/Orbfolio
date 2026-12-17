@@ -1,6 +1,9 @@
+import { Link } from "react-router-dom";
 import { useState, type ReactNode } from "react";
 import {
+  ChevronRight,
   LayoutGrid,
+  Rows3,
   Monitor,
   Smartphone,
   Check,
@@ -15,6 +18,7 @@ import {
   FONTS,
   MAX_BANNER_TEXT_LENGTH,
   THEME_PRESETS,
+  socialStyle,
   type AppearanceOptions,
 } from "@/shared/config/appearanceOptions";
 import { ColorField } from "./ColorField";
@@ -49,6 +53,8 @@ type CustomizeViewProps = {
   onDiscard: () => void;
   /** Go to the Templates page. */
   onChangeTemplate: () => void;
+  /** Opens the page layout editor (where content blocks sit between links). */
+  onOpenLayout: () => void;
 };
 
 const DEVICES: { id: Device; label: string; icon: typeof Smartphone }[] = [
@@ -66,8 +72,10 @@ const TABS: { id: Tab; label: string; icon: typeof Palette }[] = [
 
 /** Centered templates have no location line. */
 const NO_LOCATION: AnyTemplate[] = ["soft", "gradient", "glass", "dusk", "backdrop", "sunlit", "boutique", "marble"];
-/** Templates that show social links as an icon row. */
-const SOCIAL_ROW: AnyTemplate[] = ["special", "glass", "dusk", "split", "backdrop", "sunlit", "boutique", "marble"];
+/** Templates with a row (or, on Bento, a tile) of social icons, where social links can show as icons, rows or both. */
+const SOCIAL_ROW: AnyTemplate[] = ["special", "glass", "dusk", "split", "backdrop", "sunlit", "boutique", "marble", "bento"];
+/** Templates that show social links both ways unless the owner picks. */
+const SOCIAL_BOTH_DEFAULT: AnyTemplate[] = ["special", "split"];
 
 /** Full editor for one template: a full-size live preview on the left, grouped controls on the right. */
 export function CustomizeView(props: CustomizeViewProps) {
@@ -95,7 +103,7 @@ export function CustomizeView(props: CustomizeViewProps) {
   const box = PREVIEW_BOX[device];
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="stagger-in flex flex-col gap-4">
       {/* Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
@@ -517,9 +525,27 @@ function ContentTab({
   template,
   options,
   onOptionsChange,
+  onOpenLayout,
 }: CustomizeViewProps) {
   return (
     <>
+      <Group title="Page layout" hint="Add links and blocks, put them in order and choose how each one looks.">
+        <button
+          type="button"
+          onClick={onOpenLayout}
+          className="group flex w-full items-center gap-3 rounded-xl border border-zinc-200 bg-white p-3 text-left transition-colors hover:border-orange-200 hover:bg-orange-50/40 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-orange-100"
+        >
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-zinc-50 text-zinc-600">
+            <Rows3 size={16} aria-hidden />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-semibold text-zinc-900">Open page editor</span>
+            <span className="block text-xs text-zinc-500">Links, headers, video, audio, images and text</span>
+          </span>
+          <ChevronRight size={16} className="shrink-0 text-zinc-400 transition-transform group-hover:translate-x-0.5" aria-hidden />
+        </button>
+      </Group>
+
       <Group title="Profile" hint="Choose what appears under your name.">
         <Toggle
           label="Bio"
@@ -538,14 +564,30 @@ function ContentTab({
           />
         )}
         {SOCIAL_ROW.includes(template) && (
-          <Toggle
-            label="Social icons"
-            description="Twitter, GitHub, Instagram and other social links as a row of icons."
-            checked={options.showSocials !== false}
-            onChange={(on) =>
-              onOptionsChange({ showSocials: on ? undefined : false })
-            }
-          />
+          <div className="py-3">
+            <p className="text-sm font-medium text-zinc-900">Social links</p>
+            <p className="mb-2.5 mt-0.5 text-xs leading-5 text-zinc-500">
+              GitHub, Instagram, YouTube and other social profiles: as small icons, as rows like your other links, or both.
+            </p>
+            <Segmented
+              value={socialStyle(options, SOCIAL_BOTH_DEFAULT.includes(template) ? "both" : "icons")}
+              onChange={(socialLinks) => onOptionsChange({ socialLinks, showSocials: undefined })}
+              items={[
+                { id: "icons", label: "Icons" },
+                { id: "rows", label: "Rows" },
+                { id: "both", label: "Both" },
+              ]}
+            />
+            {socialStyle(options, SOCIAL_BOTH_DEFAULT.includes(template) ? "both" : "icons") !== "icons" && (
+              <p className="mt-2 text-xs leading-5 text-zinc-500">
+                Rows appear where the links sit in your page, so they follow the section above them. To group them, open the{" "}
+                <Link to="/appearance/layout" className="font-medium text-zinc-700 underline underline-offset-2 hover:text-zinc-900">
+                  page editor
+                </Link>{" "}
+                and tick them in a section such as "My social handles".
+              </p>
+            )}
+          </div>
         )}
       </Group>
 

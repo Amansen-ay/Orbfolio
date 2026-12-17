@@ -17,7 +17,7 @@ export function displayProfileUrl(username: string) {
  * Includes pages that don't exist yet but are linked from the sidebar.
  */
 export const RESERVED_USERNAMES = new Set([
-  "login", "register", "logout", "onboarding", "preview", "dashboard", "mylinks", "appearance", "templates",
+  "login", "register", "logout", "onboarding", "preview", "dashboard", "mylinks", "appearance", "templates", "domains", "qr", "content", "blocks",
   "profile", "analytics", "settings", "admin", "api", "help", "about", "terms", "privacy",
 ]);
 

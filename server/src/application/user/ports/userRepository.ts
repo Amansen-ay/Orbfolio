@@ -6,5 +6,6 @@ export interface UserRepository {
     findByUsername(username:string):Promise<User|null>;
     update(user:User) :Promise<User>;
     findById(Id:string):Promise<User|null>;
+    delete(id:string):Promise<void>;
 
 };
